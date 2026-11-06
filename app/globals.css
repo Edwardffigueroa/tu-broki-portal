@@ -1,0 +1,513 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* TuBroki portal — Lumina-inspired Material 3 tokens */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 140ms;
+  --duration-ui: 220ms;
+  --duration-page: 280ms;
+
+  --background: #f7f9ff;
+  --foreground: #181c20;
+  --surface: #f7f9ff;
+  --on-surface: #181c20;
+  --on-surface-variant: #464555;
+  --card: #ffffff;
+  --card-foreground: #181c20;
+  --muted: #f1f3f9;
+  --muted-foreground: #464555;
+  --border: #c7c4d8;
+  --input: #c7c4d8;
+  --ring: #4d44e3;
+
+  --primary: #3525cd;
+  --primary-foreground: #ffffff;
+  --primary-container: #4f46e5;
+  --primary-fixed: #e2dfff;
+  --primary-soft: #e2dfff;
+
+  --secondary: #4648d4;
+  --secondary-foreground: #ffffff;
+  --secondary-container: #6063ee;
+  --secondary-fixed: #e1e0ff;
+
+  --success: #059669;
+  --success-foreground: #ffffff;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --error-container: #ffdad6;
+
+  --accent: #e2dfff;
+  --accent-foreground: #0f0069;
+  --popover: #ffffff;
+  --popover-foreground: #181c20;
+
+  --brand-primary: #4f46e5;
+  --brand-primary-foreground: #ffffff;
+  --brand-secondary: #3525cd;
+  --brand-secondary-foreground: #ffffff;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #464555;
+  --sidebar-accent: #e2dfff;
+  --sidebar-primary: #3525cd;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.75rem;
+  --radius-2xl: 2rem;
+  --radius-3xl: 2.25rem;
+
+  --shadow-soft: 0 14px 34px -8px rgba(79, 70, 229, 0.12), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --shadow-lift: 0 8px 20px -2px rgba(79, 70, 229, 0.28), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-dock: 0 14px 36px rgba(79, 70, 229, 0.16);
+  --margin: 1.25rem;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-container: var(--primary-container);
+  --color-primary-fixed: var(--primary-fixed);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-container: var(--secondary-container);
+  --color-secondary-fixed: var(--secondary-fixed);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-error-container: var(--error-container);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-foreground: var(--brand-primary-foreground);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-secondary-foreground: var(--brand-secondary-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-input: var(--input);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-surface text-on-surface min-h-dvh;
+    font-feature-settings: "ss01", "cv01";
+    overscroll-behavior-y: none;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+
+  .material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    user-select: none;
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+.bubble-shadow {
+  box-shadow: var(--shadow-soft);
+  transition: box-shadow var(--duration-ui) var(--ease-out);
+}
+
+.bubble-shadow:hover {
+  box-shadow: 0 16px 36px -10px rgba(79, 70, 229, 0.12), 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.sticker-shadow {
+  box-shadow: var(--shadow-lift);
+}
+
+.soft-pill-glow {
+  box-shadow: 0 6px 20px -4px rgba(79, 70, 229, 0.14);
+}
+
+/* Soft micro-interactions */
+.motion-press {
+  transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+}
+
+.motion-press:active {
+  transform: scale(0.985);
+}
+
+.motion-lift {
+  transition: box-shadow var(--duration-ui) var(--ease-out);
+}
+
+.motion-lift:hover {
+  /* shadow only — no bounce */
+}
+
+.motion-fade-in {
+  animation: portal-fade-in var(--duration-page) var(--ease-out) both;
+}
+
+@keyframes portal-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes portal-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.motion-live-dot {
+  animation: portal-pulse-dot 2.2s ease-in-out infinite;
+}
+
+@keyframes portal-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.motion-shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary-fixed) 35%, transparent) 0%,
+    color-mix(in srgb, var(--primary-fixed) 75%, white) 50%,
+    color-mix(in srgb, var(--primary-fixed) 35%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: portal-shimmer 1.8s linear infinite;
+}
+
+/* —— TuBroki Expert: magical chat realm —— */
+.expert-realm {
+  background:
+    radial-gradient(120% 80% at 10% -10%, rgba(167, 139, 250, 0.45), transparent 55%),
+    radial-gradient(90% 70% at 90% 10%, rgba(99, 102, 241, 0.4), transparent 50%),
+    radial-gradient(80% 60% at 50% 100%, rgba(236, 72, 153, 0.18), transparent 55%),
+    linear-gradient(165deg, #1a1040 0%, #2a1a6e 42%, #1e1448 100%);
+}
+
+.expert-aurora {
+  overflow: hidden;
+}
+
+.expert-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.55;
+  animation: expert-drift 14s ease-in-out infinite;
+}
+
+.expert-orb-a {
+  width: 42vw;
+  height: 42vw;
+  max-width: 420px;
+  max-height: 420px;
+  left: -8%;
+  top: 8%;
+  background: #7c3aed;
+  animation-delay: 0s;
+}
+
+.expert-orb-b {
+  width: 36vw;
+  height: 36vw;
+  max-width: 360px;
+  max-height: 360px;
+  right: -6%;
+  top: 28%;
+  background: #4f46e5;
+  animation-delay: -4s;
+  animation-duration: 18s;
+}
+
+.expert-orb-c {
+  width: 48vw;
+  height: 28vw;
+  max-width: 480px;
+  max-height: 280px;
+  left: 20%;
+  bottom: -8%;
+  background: #c084fc;
+  opacity: 0.35;
+  animation-delay: -8s;
+  animation-duration: 16s;
+}
+
+.expert-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 28% 42%, rgba(255, 245, 200, 0.75), transparent),
+    radial-gradient(1px 1px at 55% 22%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 72% 58%, rgba(233, 213, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 88% 30%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 40% 78%, rgba(255, 245, 200, 0.55), transparent),
+    radial-gradient(1px 1px at 18% 68%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 64% 12%, rgba(255, 255, 255, 0.6), transparent);
+  animation: expert-twinkle 5.5s ease-in-out infinite;
+}
+
+.expert-sparkles {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, rgba(251, 191, 36, 0.9), transparent),
+    radial-gradient(2px 2px at 70% 45%, rgba(196, 181, 253, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 45% 70%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(2px 2px at 85% 20%, rgba(251, 191, 36, 0.7), transparent);
+  animation: expert-sparkle-drift 7s ease-in-out infinite;
+}
+
+.expert-title-shimmer {
+  background-size: 200% auto;
+  animation: expert-title-shine 4s linear infinite;
+}
+
+.expert-msg-in {
+  animation: expert-msg-rise 0.38s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.expert-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 10, 40, 0.15),
+    transparent 30%,
+    rgba(15, 10, 40, 0.35)
+  );
+}
+
+.expert-glass {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(99, 102, 241, 0.08) 100%
+  );
+  box-shadow:
+    0 24px 60px -20px rgba(15, 10, 50, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.expert-hero-ring {
+  background: linear-gradient(135deg, #fbbf24, #a78bfa 45%, #6366f1);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.08),
+    0 16px 40px rgba(167, 139, 250, 0.45);
+  animation: expert-pulse-ring 3.2s ease-in-out infinite;
+}
+
+.expert-star-glow {
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.55), transparent 70%);
+  animation: expert-star-glow 2.4s ease-in-out infinite;
+}
+
+.expert-star .material-symbols-outlined {
+  animation: expert-star-spin 6s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+}
+
+.expert-typing {
+  animation: expert-typing-fade 1.2s ease-in-out infinite;
+}
+
+@keyframes expert-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(4%, -6%, 0) scale(1.06);
+  }
+  70% {
+    transform: translate3d(-5%, 4%, 0) scale(0.96);
+  }
+}
+
+@keyframes expert-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes expert-pulse-ring {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 6px rgba(255, 255, 255, 0.08),
+      0 16px 40px rgba(167, 139, 250, 0.45);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      0 0 0 10px rgba(255, 255, 255, 0.05),
+      0 20px 48px rgba(167, 139, 250, 0.55);
+  }
+}
+
+@keyframes expert-star-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes expert-star-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  40% {
+    transform: rotate(12deg) scale(1.08);
+  }
+  70% {
+    transform: rotate(-8deg) scale(0.96);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes expert-typing-fade {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes expert-sparkle-drift {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes expert-title-shine {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes expert-msg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .motion-press:active {
+    transform: none !important;
+  }
+
+  .expert-orb,
+  .expert-stars,
+  .expert-sparkles,
+  .expert-hero-ring,
+  .expert-star-glow,
+  .expert-star .material-symbols-outlined,
+  .expert-typing,
+  .expert-title-shimmer,
+  .expert-msg-in {
+    animation: none !important;
+  }
+}
