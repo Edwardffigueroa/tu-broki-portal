@@ -92,9 +92,10 @@ export function StaggerChild({
     <motion.div
       className={className}
       variants={{
-        hidden: enterBelow.hidden,
+        // No opacity:0 — on route changes it looked like content vanished before sliding in.
+        hidden: { transform: 'translateY(4px)' },
         show: {
-          ...enterBelow.show,
+          transform: 'translateY(0px)',
           transition: { duration: 0.18, ease: EASE_OUT },
         },
       }}

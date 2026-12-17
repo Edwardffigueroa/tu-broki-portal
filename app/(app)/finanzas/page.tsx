@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
-import { FinanzasPage } from '@/web/features/finanzas/finanzas-page'
+import { redirect } from 'next/navigation'
 
 export const metadata: Metadata = {
   title: 'Finanzas',
   robots: { index: false, follow: false },
 }
 
+/** Default Finanzas landing → Mis Transacciones */
 export default function Page() {
-  return <FinanzasPage />
+  redirect('/finanzas/transacciones')
 }

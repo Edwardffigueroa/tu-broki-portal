@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -102,6 +102,10 @@ function parseOptionalNumber(s?: string) {
 
 export function InmuebleCreatePage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  // Coming from "Vincula tu inmueble" (portal checkout): go back there after creating.
+  const volver = searchParams.get('volver')
+  const safeVolver = volver && volver.startsWith('/') && !volver.startsWith('//') ? volver : null
   const create = useCreateProperty()
   const [step, setStep] = useState<StepId>(0)
 
@@ -170,6 +174,12 @@ export function InmuebleCreatePage() {
     }
     try {
       const property = await create.mutateAsync(payload)
+      if (safeVolver) {
+        toast.success('Inmueble creado. Ahora vincúlalo a tu servicio.')
+        const sep = safeVolver.includes('?') ? '&' : '?'
+        router.push(`${safeVolver}${sep}vincular=${encodeURIComponent(property.id)}`)
+        return
+      }
       toast.success('Borrador listo. Ya puedes sumar fotos y servicios.')
       router.push(`/mis-inmuebles/${property.id}?seccion=resumen`)
     } catch (e) {

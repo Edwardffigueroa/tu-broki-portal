@@ -39,7 +39,28 @@ export function useCreateProperty() {
       if (!res.success) throw new Error(res.error)
       return res.data
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.properties }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.properties })
+      void qc.invalidateQueries({ queryKey: ['portal', 'checkout'] })
+    },
+  })
+}
+
+export function useCreateListing() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: Record<string, unknown>) => {
+      const res = await apiRequest<OwnerProperty>('/api/properties/listing', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+      if (!res.success) throw new Error(res.error)
+      return res.data
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.properties })
+      void qc.invalidateQueries({ queryKey: ['portal', 'checkout'] })
+    },
   })
 }
 

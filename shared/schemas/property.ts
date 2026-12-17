@@ -4,6 +4,13 @@ import {
   PROPERTY_TYPE_VALUES,
 } from '@/shared/lib/property-catalog-options'
 import { isValidColombianPhone } from '@/shared/lib/phone'
+import {
+  LISTING_AMENITY_VALUES,
+  LISTING_AREA_MAX,
+  LISTING_COMMENTS_MAX,
+  LISTING_PRICE_MAX,
+  LISTING_TEXT_MAX,
+} from '@/shared/lib/listing-catalog'
 
 const optionalInt = (min: number, max: number, label: string) =>
   z
@@ -82,6 +89,67 @@ export const createPropertySchema = z
     visitPhone: optionalPhone,
     visitEmail: optionalEmail,
     videoLink: optionalUrl,
+  })
+  .strict()
+
+export const createListingSchema = z
+  .object({
+    acceptedTerms: z.literal(true, {
+      errorMap: () => ({ message: 'Debes aceptar los términos.' }),
+    }),
+    propertyType: z
+      .string({ required_error: 'Elige el tipo de inmueble' })
+      .trim()
+      .min(1, 'Elige el tipo de inmueble')
+      .max(40)
+      .transform(normalizePropertyType)
+      .pipe(
+        z.enum(PROPERTY_TYPE_VALUES, { errorMap: () => ({ message: 'Tipo de inmueble no válido' }) })
+      ),
+    name: z.string().trim().min(1).max(200),
+    address: z
+      .string({ required_error: 'Escribe la dirección' })
+      .trim()
+      .min(5, 'Dirección demasiado corta')
+      .max(LISTING_TEXT_MAX, 'Dirección demasiado larga'),
+    city: z
+      .string({ required_error: 'Elige la ciudad' })
+      .trim()
+      .min(2, 'Ciudad demasiado corta')
+      .max(80),
+    department: z
+      .string({ required_error: 'Elige el departamento' })
+      .trim()
+      .min(2, 'Departamento demasiado corto')
+      .max(80),
+    neighborhood: z
+      .string({ required_error: 'Indica el barrio o sector.' })
+      .trim()
+      .min(1, 'Indica el barrio o sector.')
+      .max(80),
+    bedrooms: z.number({ required_error: 'Este campo es obligatorio.' }).int().min(0).max(10),
+    bathrooms: z.number({ required_error: 'Este campo es obligatorio.' }).int().min(0).max(10),
+    parkingSpaces: z.number({ required_error: 'Este campo es obligatorio.' }).int().min(0).max(10),
+    estrato: z.number().int().min(1).max(6).nullable(),
+    rentalPrice: z
+      .number({ required_error: 'Este campo es obligatorio.' })
+      .int()
+      .positive('El canon debe ser mayor a 0')
+      .max(LISTING_PRICE_MAX, 'El precio no puede ser mayor a $99.000.000.000.'),
+    adminIncluded: z.boolean().nullable(),
+    contractType: z.enum(['contrato_directo', 'contrato_inmobiliaria'], {
+      errorMap: () => ({ message: 'Este campo es obligatorio.' }),
+    }),
+    area: z.number().positive().max(LISTING_AREA_MAX).optional(),
+    privateAreaM2: z.number().positive().max(LISTING_AREA_MAX).optional(),
+    amenities: z.array(z.enum(LISTING_AMENITY_VALUES)).max(LISTING_AMENITY_VALUES.length).optional(),
+    petsRules: z.array(z.enum(['si', 'no', 'depende'])).max(1).optional(),
+    description: z
+      .string({ required_error: 'Falta la descripción' })
+      .trim()
+      .min(1, 'Falta la descripción')
+      .max(5000),
+    comments: z.string().trim().max(LISTING_COMMENTS_MAX).optional(),
   })
   .strict()
 

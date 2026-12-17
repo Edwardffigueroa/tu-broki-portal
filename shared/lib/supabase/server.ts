@@ -1,11 +1,13 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { portalAuthCookieOptions } from './cookie-options'
 import { getSupabaseAnonKey, getSupabaseUrl } from './env'
 
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies()
 
   return createServerClient(getSupabaseUrl(), getSupabaseAnonKey(), {
+    cookieOptions: portalAuthCookieOptions,
     cookies: {
       getAll() {
         return cookieStore.getAll()

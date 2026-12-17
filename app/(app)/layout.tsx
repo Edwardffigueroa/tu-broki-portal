@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { PortalShell } from '@/web/features/shell/portal-shell'
 import { ProfileGate } from '@/web/features/shell/profile-gate'
 
@@ -11,8 +12,10 @@ export const dynamic = 'force-dynamic'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <PortalShell>
-      <ProfileGate>{children}</ProfileGate>
-    </PortalShell>
+    <Suspense fallback={null}>
+      <PortalShell>
+        <ProfileGate>{children}</ProfileGate>
+      </PortalShell>
+    </Suspense>
   )
 }

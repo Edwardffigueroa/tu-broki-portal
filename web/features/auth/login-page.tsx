@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -97,11 +98,15 @@ export function LoginPage() {
     <div className="grid min-h-dvh bg-background lg:grid-cols-2">
       <div className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-2">
-            <span className="flex size-10 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#4f46e5,#7c3aed)] text-sm font-bold text-white">
-              TB
-            </span>
-            <span className="font-semibold">TuBroki</span>
+          <div className="mb-8">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG wordmark from landing; next/image skips SVG optimization */}
+            <img
+              src="/branding/logo.svg"
+              alt="TuBroki"
+              width={148}
+              height={55}
+              className="h-9 w-auto"
+            />
           </div>
           <Typography variant="h2" className="mb-2">
             {step === 'email' ? 'Hola, bienvenido' : 'Revisa tu correo'}
@@ -184,8 +189,16 @@ export function LoginPage() {
           </AnimatePresence>
         </div>
       </div>
-      <div className="relative hidden overflow-hidden bg-[linear-gradient(160deg,#4f46e5_0%,#7c3aed_55%,#a78bfa_100%)] lg:block">
-        <div className="absolute inset-0 opacity-30 [background:radial-gradient(circle_at_30%_20%,white,transparent_40%)]" />
+      <div className="relative hidden overflow-hidden bg-muted lg:block">
+        <Image
+          src="/login-hero.jpg"
+          alt="Mujer sonriendo mientras gestiona su inmueble desde el celular"
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
         <div className="relative flex h-full flex-col justify-end p-12 text-white">
           <p className="text-3xl font-semibold leading-tight">
             Publica gratis.

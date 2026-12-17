@@ -1,20 +1,37 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { Icon } from '@/shared/components/ui/icon'
 import { cn } from '@/shared/lib/utils'
 import { createSupabaseBrowserClient } from '@/shared/lib/supabase/browser'
 import { useMe } from '@/web/use-queries/hooks/use-me'
+import { useProperties } from '@/web/use-queries/hooks/use-properties'
 import { motion, useReducedMotion } from '@/shared/motion/react'
 import { DURATION, EASE_OUT } from '@/shared/motion/tokens'
 import { AiStar } from '@/web/features/expert/ai-star'
+import {
+  FINANZAS_SUBNAV,
+  finanzasSectionLabel,
+  isFinanzasPath,
+} from '@/web/features/finanzas/finanzas-nav'
+import { CATALOG_SECTIONS, sectionHref } from '@/web/features/servicios/catalog-sections'
+import { useSectionCounts } from '@/web/features/servicios/use-section-counts'
+import {
+  INMUEBLE_PARAM,
+  isServicioDetailPath,
+  withInmueble,
+} from '@/web/features/servicios/paths'
+
+/** Estado seleccionado del submenú de Servicios (mismo ámbar para todas las opciones). */
+const SUBNAV_SELECTED =
+  'bg-gradient-to-r from-amber-400 to-amber-500 text-white shadow-[0_6px_14px_-4px_rgba(217,119,6,0.55)]'
 
 const DESKTOP_NAV = [
   { href: '/expert', label: 'TuBroki Expert', icon: 'auto_awesome', expert: true },
-  { href: '/mis-inmuebles', label: 'Inmuebles', icon: 'real_estate_agent' },
   { href: '/servicios', label: 'Servicios', icon: 'home_repair_service' },
+  { href: '/mis-inmuebles', label: 'Inmuebles', icon: 'real_estate_agent' },
   { href: '/finanzas', label: 'Finanzas', icon: 'account_balance_wallet' },
   { href: '/cuenta', label: 'Cuenta', icon: 'group' },
 ] as const
@@ -34,10 +51,10 @@ const MOBILE_TABS = [
   },
   { href: '/mis-inmuebles/nuevo', label: 'Crear', icon: 'add', fab: true as const },
   {
-    href: '/finanzas',
+    href: '/finanzas/transacciones',
     label: 'Finanzas',
     icon: 'account_balance_wallet',
-    match: (p: string) => p.startsWith('/finanzas'),
+    match: (p: string) => p === '/finanzas' || p.startsWith('/finanzas/'),
   },
   {
     href: '/cuenta',
@@ -48,14 +65,21 @@ const MOBILE_TABS = [
 ] as const
 
 function isDetailStack(pathname: string) {
-  return /^\/mis-inmuebles\/[^/]+/.test(pathname) && !pathname.endsWith('/nuevo')
+  return (
+    (/^\/mis-inmuebles\/[^/]+/.test(pathname) &&
+      !pathname.endsWith('/nuevo') &&
+      !pathname.endsWith('/publicar')) ||
+    isServicioDetailPath(pathname)
+  )
 }
 
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
   const qc = useQueryClient()
   const { data: me } = useMe()
+  const { data: properties, isLoading: loadingProperties } = useProperties()
   const reduce = useReducedMotion()
 
   const signOut = async () => {
@@ -70,12 +94,30 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     `${me?.name?.[0] ?? ''}${me?.lasname?.[0] ?? ''}`.toUpperCase() || 'TB'
   const immersiveExpert = pathname.startsWith('/expert')
   const hideMobileDock = isDetailStack(pathname) || immersiveExpert
+  const onServicios = pathname.startsWith('/servicios')
+  const onFinanzas = isFinanzasPath(pathname)
+  const propertyItems = properties ?? []
+  const rawServiciosInmueble = searchParams.get(INMUEBLE_PARAM)
+  /**
+   * Mientras cargan los inmuebles se conserva el filtro tal cual viene en la URL (no se pierde al hacer clic);
+   * ya cargados, un id desconocido cae a “Todos” — igual que `useOwnerServices`.
+   */
+  const serviciosInmueble =
+    rawServiciosInmueble && (loadingProperties || propertyItems.some((p) => p.id === rawServiciosInmueble))
+      ? rawServiciosInmueble
+      : null
+  const { counts: sectionCounts, isLoading: loadingSectionCounts } = useSectionCounts({
+    inmuebleId: serviciosInmueble,
+    enabled: onServicios,
+  })
   const pageTitle = pathname.startsWith('/expert')
     ? 'Expert'
-    : pathname.startsWith('/servicios')
-      ? 'Servicios'
-      : pathname.startsWith('/finanzas')
-        ? 'Finanzas'
+    : isServicioDetailPath(pathname)
+      ? 'Detalle'
+      : onServicios
+        ? 'Servicios'
+        : onFinanzas
+        ? finanzasSectionLabel(pathname)
         : pathname.startsWith('/cuenta')
           ? 'Cuenta'
           : 'Inmuebles'
@@ -103,10 +145,149 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           <nav className="flex flex-col gap-1" aria-label="Navegación principal">
             {DESKTOP_NAV.map((item) => {
               const isExpert = 'expert' in item && item.expert
+              const isServicios = item.href === '/servicios'
+              const isFinanzas = item.href === '/finanzas'
               const active =
                 item.href === '/mis-inmuebles'
                   ? pathname.startsWith('/mis-inmuebles')
                   : pathname.startsWith(item.href)
+
+              if (isFinanzas) {
+                return (
+                  <div key={item.href} className="flex flex-col gap-0.5">
+                    <Link
+                      href="/finanzas/transacciones"
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-on-surface-variant transition-colors duration-[var(--duration-ui)] ease-[var(--ease-out)] hover:bg-muted hover:text-on-surface',
+                        active && 'font-semibold text-white hover:text-white'
+                      )}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId={reduce ? undefined : 'desktop-nav-glow'}
+                          className="pointer-events-none absolute inset-0 -z-0 rounded-xl bg-primary-container shadow-[0_10px_20px_-5px_rgba(79,70,229,0.25)]"
+                          transition={{ duration: DURATION.ui, ease: EASE_OUT }}
+                        />
+                      ) : null}
+                      <Icon name={item.icon} size={20} filled={active} className="relative z-10" />
+                      <span className="relative z-10 text-[14px] font-semibold">{item.label}</span>
+                    </Link>
+                    <nav
+                      className="ml-4 flex flex-col gap-0.5 border-l border-indigo-100 py-1 pl-2"
+                      aria-label="Secciones de finanzas"
+                    >
+                      {FINANZAS_SUBNAV.map((sub) => {
+                        const selected = pathname.startsWith(sub.href)
+                        return (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            aria-current={selected ? 'page' : undefined}
+                            className={cn(
+                              'truncate rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors',
+                              selected
+                                ? 'bg-primary-fixed text-primary'
+                                : 'text-on-surface-variant hover:bg-muted hover:text-on-surface'
+                            )}
+                          >
+                            {sub.label}
+                          </Link>
+                        )
+                      })}
+                    </nav>
+                  </div>
+                )
+              }
+
+              if (isServicios) {
+                return (
+                  <div key={item.href} className="flex flex-col gap-0.5">
+                    <Link
+                      href="/servicios"
+                      aria-current={pathname === '/servicios' ? 'page' : undefined}
+                      className={cn(
+                        'relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-on-surface-variant transition-colors duration-[var(--duration-ui)] ease-[var(--ease-out)] hover:bg-muted hover:text-on-surface',
+                        active && 'font-semibold text-white hover:text-white'
+                      )}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId={reduce ? undefined : 'desktop-nav-glow'}
+                          className="pointer-events-none absolute inset-0 -z-0 rounded-xl bg-primary-container shadow-[0_10px_20px_-5px_rgba(79,70,229,0.25)]"
+                          transition={{ duration: DURATION.ui, ease: EASE_OUT }}
+                        />
+                      ) : null}
+                      <Icon name={item.icon} size={20} filled={active} className="relative z-10" />
+                      <span className="relative z-10 text-[14px] font-semibold">{item.label}</span>
+                    </Link>
+                    {onServicios ? (
+                      <nav
+                        className="ml-4 flex flex-col gap-0.5 border-l border-indigo-100 py-1 pl-2"
+                        aria-label="Secciones de servicios"
+                      >
+                        <Link
+                          href={withInmueble('/servicios', serviciosInmueble)}
+                          aria-current={pathname === '/servicios' ? 'page' : undefined}
+                          className={cn(
+                            'truncate rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors',
+                            pathname === '/servicios' || isServicioDetailPath(pathname)
+                              ? SUBNAV_SELECTED
+                              : 'text-on-surface-variant hover:bg-muted hover:text-on-surface'
+                          )}
+                        >
+                          Servicios contratados
+                        </Link>
+                        {CATALOG_SECTIONS.map((section) => {
+                          const selected = pathname === `/servicios/productos/${section.slug}`
+                          return (
+                            <Link
+                              key={section.slug}
+                              href={sectionHref(section.slug, serviciosInmueble)}
+                              aria-current={selected ? 'page' : undefined}
+                              className={cn(
+                                'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] transition-colors',
+                                section.premium ? 'mt-1 font-extrabold' : 'font-semibold',
+                                selected
+                                  ? SUBNAV_SELECTED
+                                  : section.premium
+                                    ? 'text-on-surface hover:bg-muted'
+                                    : 'text-on-surface-variant hover:bg-muted hover:text-on-surface'
+                              )}
+                            >
+                              <span className="truncate">{section.title}</span>
+                              {section.premium ? (
+                                <Icon
+                                  name="workspace_premium"
+                                  size={16}
+                                  filled
+                                  className={cn('shrink-0', selected ? 'text-white' : 'text-amber-500')}
+                                />
+                              ) : null}
+                              {loadingSectionCounts ? null : (
+                                <span
+                                  className={cn(
+                                    'ml-auto min-w-[20px] shrink-0 rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold tabular-nums',
+                                    selected
+                                      ? 'bg-white/25 text-white'
+                                      : sectionCounts[section.slug] > 0
+                                        ? 'bg-primary-fixed text-primary'
+                                        : 'bg-muted text-on-surface-variant'
+                                  )}
+                                  aria-label={`${sectionCounts[section.slug]} contratado${sectionCounts[section.slug] === 1 ? '' : 's'}`}
+                                >
+                                  {sectionCounts[section.slug]}
+                                </span>
+                              )}
+                            </Link>
+                          )
+                        })}
+                      </nav>
+                    ) : null}
+                  </div>
+                )
+              }
+
               return (
                 <Link
                   key={item.href}

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { Icon } from '@/shared/components/ui/icon'
 import { cn } from '@/shared/lib/utils'
 import { useProperties } from '@/web/use-queries/hooks/use-properties'
@@ -17,12 +17,17 @@ type PortafolioHubShellProps = {
  */
 export function PortafolioHubShell({ children }: PortafolioHubShellProps) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const { data: properties } = useProperties()
-  const { count: serviceCount } = useOwnerServiceCount()
+  const { count: serviceCount, pendingPayments } = useOwnerServiceCount()
   const propertyCount = properties?.length ?? 0
   const active: 'inmuebles' | 'servicios' = pathname.startsWith('/servicios')
     ? 'servicios'
     : 'inmuebles'
+  // Stay on the current filter when re-tapping Servicios; reset to all when coming from Inmuebles.
+  const query = searchParams.toString()
+  const serviciosHref =
+    active === 'servicios' && query ? `/servicios?${query}` : '/servicios'
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -52,7 +57,7 @@ export function PortafolioHubShell({ children }: PortafolioHubShellProps) {
         </div>
 
         <div
-          className="flex items-center gap-1 rounded-2xl bg-muted p-1 shadow-inner"
+          className="flex items-center gap-1 rounded-2xl bg-muted p-1 shadow-inner lg:hidden"
           role="tablist"
           aria-label="Portafolio"
         >
@@ -64,11 +69,12 @@ export function PortafolioHubShell({ children }: PortafolioHubShellProps) {
             count={propertyCount}
           />
           <HubTab
-            href="/servicios"
+            href={serviciosHref}
             active={active === 'servicios'}
             icon="handyman"
             label="Servicios"
             count={serviceCount}
+            alert={pendingPayments > 0 ? `${pendingPayments} pagos por completar` : null}
           />
         </div>
       </section>
@@ -85,12 +91,15 @@ function HubTab({
   icon,
   label,
   count,
+  alert = null,
 }: {
   href: string
   active: boolean
   icon: string
   label: string
   count: number
+  /** Unpaid purchases: amber dot + accessible label. */
+  alert?: string | null
 }) {
   return (
     <Link
@@ -115,6 +124,9 @@ function HubTab({
       >
         {count}
       </span>
+      {alert ? (
+        <span className="h-2 w-2 rounded-full bg-amber-500" role="img" aria-label={alert} title={alert} />
+      ) : null}
     </Link>
   )
 }

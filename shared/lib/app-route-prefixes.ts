@@ -5,6 +5,8 @@ export const APP_PREFIXES = [
   '/servicios',
   '/finanzas',
   '/expert',
+  /** Self-service checkout (portal-contratacion-autogestionada). */
+  '/contratar',
 ] as const
 
 export function isAppRoute(pathname: string) {

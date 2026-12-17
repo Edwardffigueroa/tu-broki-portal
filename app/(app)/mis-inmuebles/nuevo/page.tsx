@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { InmuebleCreatePage } from '@/web/features/inmuebles/inmueble-create-page'
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <InmuebleCreatePage />
+  // useSearchParams (?volver=) needs a Suspense boundary.
+  return (
+    <Suspense fallback={null}>
+      <InmuebleCreatePage />
+    </Suspense>
+  )
 }

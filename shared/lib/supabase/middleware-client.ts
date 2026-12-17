@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { portalAuthCookieOptions } from './cookie-options'
 import { getSupabaseAnonKey, getSupabaseUrl } from './env'
 
 /**
@@ -10,6 +11,7 @@ export function createSupabaseMiddlewareClient(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(getSupabaseUrl(), getSupabaseAnonKey(), {
+    cookieOptions: portalAuthCookieOptions,
     cookies: {
       getAll() {
         return request.cookies.getAll()
