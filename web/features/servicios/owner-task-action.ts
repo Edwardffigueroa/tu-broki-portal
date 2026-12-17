@@ -37,23 +37,21 @@ export function resolveOwnerTaskAction(
   const encodedId = encodeURIComponent(propertyId)
   switch (task.id) {
     case 'act-photos':
-    case 'act-docs-request':
-      return { kind: 'link', href: `/mis-inmuebles/${encodedId}?seccion=recursos`, label: 'Subir fotos' }
+      return { kind: 'link', href: `/mis-inmuebles/${encodedId}?paso=fotos`, label: 'Subir fotos' }
     case 'act-ctl':
-      return { kind: 'link', href: `/mis-inmuebles/${encodedId}?seccion=recursos`, label: 'Subir documentos' }
+      return { kind: 'link', href: `/mis-inmuebles/${encodedId}?paso=fotos`, label: 'Subir documentos' }
     case 'act-specs':
     case 'act-ph':
-      return { kind: 'link', href: `/mis-inmuebles/${encodedId}?seccion=datos`, label: 'Completar datos' }
+      return { kind: 'link', href: `/mis-inmuebles/${encodedId}?paso=detalles`, label: 'Completar datos' }
     case 'act-visit-hours':
-    case 'act-visit-link':
       return {
         kind: 'link',
-        href: `/mis-inmuebles/${encodedId}?seccion=agendamientos`,
+        href: `/mis-inmuebles/${encodedId}?paso=propietario`,
         label: 'Configurar horarios',
       }
     case 'act-owner-id':
-      return { kind: 'link', href: '/cuenta', label: 'Completar mis datos' }
+      return { kind: 'link', href: `/mis-inmuebles/${encodedId}?paso=propietario`, label: 'Completar mis datos' }
     default:
-      return { kind: 'link', href: `/mis-inmuebles/${encodedId}?seccion=resumen`, label: 'Ir al inmueble' }
+      return { kind: 'link', href: `/mis-inmuebles/${encodedId}`, label: 'Ir al inmueble' }
   }
 }

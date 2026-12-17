@@ -1,12 +1,12 @@
 import { canSubmitCreateDraft } from '@/web/features/inmuebles/lib/create-wizard'
 
 describe('canSubmitCreateDraft', () => {
-  it('blocks draft creation on tipo and ubicación', () => {
+  it('does not create the draft on tipo', () => {
     expect(canSubmitCreateDraft(0)).toBe(false)
-    expect(canSubmitCreateDraft(1)).toBe(false)
   })
 
-  it('allows draft creation only on detalles', () => {
-    expect(canSubmitCreateDraft(2)).toBe(true)
+  it('creates the draft when leaving ubicación', () => {
+    expect(canSubmitCreateDraft(1)).toBe(true)
+    expect(canSubmitCreateDraft(2)).toBe(false)
   })
 })

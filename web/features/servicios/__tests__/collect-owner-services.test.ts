@@ -1,7 +1,8 @@
 jest.mock('next/navigation', () => ({}))
 jest.mock('@/web/use-queries/hooks/use-properties', () => ({}))
 
-import { collectOwnerServices } from '@/web/features/servicios/use-owner-services'
+import { collectAllOwnerRows, collectOwnerServices } from '@/web/features/servicios/use-owner-services'
+import { sectionEntries } from '@/web/features/servicios/section-entries'
 import type { OwnerPropertyServices } from '@/web/use-queries/fetch-owner-service-tracks'
 import { currentTrackCount, pendingPaymentCount } from '@/web/use-queries/fetch-owner-service-tracks'
 import { makePayment, makeTrack } from './payment-fixtures'
@@ -38,5 +39,25 @@ describe('collectOwnerServices payments bucket', () => {
   it('counters exclude unpaid purchases; pendingPaymentCount ignores refunded', () => {
     expect(currentTrackCount(bundle)).toBe(1)
     expect(pendingPaymentCount(bundle)).toBe(1)
+  })
+})
+
+describe('collectAllOwnerRows (ops-18: Ya contratado includes services without a property)', () => {
+  it('lists paid unlinked services as current or history, never unpaid ones', () => {
+    const unlinked = [
+      makeTrack({ id: 'gc', kind: 'package', title: 'Todo para arrendar' }),
+      makeTrack({ id: 'gc-old', kind: 'package', title: 'Todo para arrendar', isHistorical: true }),
+      makeTrack({ id: 'gc-unpaid', kind: 'package', title: 'Todo para arrendar', payment: makePayment({ orderId: 'o-x' }) }),
+    ]
+    const { current, history } = collectAllOwnerRows([], unlinked)
+    expect(current.map((r) => r.track.id)).toEqual(['gc'])
+    expect(current[0].label).toBe('Sin inmueble vinculado')
+    expect(history.map((r) => r.track.id)).toEqual(['gc-old'])
+  })
+
+  it('a Gestión completa bought without a property shows up in that section', () => {
+    const unlinked = [makeTrack({ id: 'gc', kind: 'package', title: 'Todo para arrendar' })]
+    const { current } = collectAllOwnerRows([], unlinked)
+    expect(sectionEntries(current, 'gestion-completa').map((e) => e.track.id)).toContain('gc')
   })
 })

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { fichaUpdateFields } from '@/shared/schemas/property-ficha'
 import {
   normalizePropertyType,
   PROPERTY_TYPE_VALUES,
@@ -89,6 +90,53 @@ export const createPropertySchema = z
     visitPhone: optionalPhone,
     visitEmail: optionalEmail,
     videoLink: optionalUrl,
+    tour360: optionalUrl,
+    department: z.string().trim().max(80).optional().nullable(),
+    country: z.string().trim().max(8).optional(),
+    locationLat: z.number().min(-90).max(90).optional().nullable(),
+    locationLng: z.number().min(-180).max(180).optional().nullable(),
+    visitSchedule: z.record(z.array(z.string())).optional().nullable(),
+    showingPerson: z.array(z.string()).optional().nullable(),
+    amenities: z.array(z.string()).optional().nullable(),
+    propertyFeatures: z.array(z.string()).optional().nullable(),
+    petsRules: z.array(z.string()).optional().nullable(),
+    includedServices: z.array(z.string()).optional().nullable(),
+    propertyRegime: z.string().trim().max(80).optional().nullable(),
+    accessType: z.string().trim().max(80).optional().nullable(),
+    verticalAccess: z.string().trim().max(80).optional().nullable(),
+    propertyUse: z.string().trim().max(80).optional().nullable(),
+    propertyCondition: z.string().trim().max(80).optional().nullable(),
+    officialId: z.string().trim().max(80).optional().nullable(),
+    ctl: z.string().trim().max(80).optional().nullable(),
+    halfBathrooms: optionalInt(0, 40, 'Medios baños'),
+    floor: z.string().trim().max(40).optional().nullable(),
+    floorsCount: optionalInt(1, 200, 'Pisos'),
+    antiquity: optionalInt(0, 200, 'Antigüedad'),
+    serviceBedrooms: optionalInt(0, 20, 'Cuartos de servicio'),
+    serviceBathrooms: optionalInt(0, 20, 'Baños de servicio'),
+    privateAreaM2: z.number().positive().max(100_000).optional().nullable(),
+    lotAreaM2: z.number().positive().max(100_000).optional().nullable(),
+    parkingUseType: z.string().trim().max(80).optional().nullable(),
+    parkingType: z.string().trim().max(80).optional().nullable(),
+    parkingLocation: z.string().trim().max(80).optional().nullable(),
+    parkingCondition: z.string().trim().max(80).optional().nullable(),
+    trashDeposit: z.boolean().optional().nullable(),
+    trashDepositCount: optionalInt(0, 40, 'Depósitos'),
+    trashDepositLocation: z.string().trim().max(80).optional().nullable(),
+    publicServicesApprox: optionalMoney('Servicios públicos'),
+    publicServicesIncluded: z.boolean().optional().nullable(),
+    publicServicesBilling: z.string().trim().max(80).optional().nullable(),
+    publicServicesBillingHolder: z.string().trim().max(80).optional().nullable(),
+    depositConditions: z.string().trim().max(500).optional().nullable(),
+    minContractMonths: optionalInt(1, 120, 'Meses de contrato'),
+    contractType: z.enum(['contrato_directo', 'contrato_inmobiliaria']).optional().nullable(),
+    availableDate: z.string().optional().nullable(),
+    furnished: z.enum(['no', 'si', 'parcialmente']).optional().nullable(),
+    maxOccupants: optionalInt(1, 40, 'Ocupantes'),
+    rules: z.string().trim().max(2000).optional().nullable(),
+    likedMost: z.string().trim().max(1000).optional().nullable(),
+    makesSpecial: z.string().trim().max(1000).optional().nullable(),
+    nearbyPlaces: z.string().trim().max(1000).optional().nullable(),
   })
   .strict()
 
@@ -153,10 +201,15 @@ export const createListingSchema = z
   })
   .strict()
 
-export const updatePropertySchema = createPropertySchema.partial().strict().refine(
-  (data) => Object.keys(data).length > 0,
-  { message: 'Envía al menos un campo para actualizar' }
-)
+export { fichaUpdateFields, propertyDraftSchema, linkServicePropertySchema } from '@/shared/schemas/property-ficha'
+
+export const updatePropertySchema = createPropertySchema
+  .partial()
+  .merge(fichaUpdateFields)
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Envía al menos un campo para actualizar',
+  })
 
 export const reorderPhotosSchema = z.object({
   order: z.array(

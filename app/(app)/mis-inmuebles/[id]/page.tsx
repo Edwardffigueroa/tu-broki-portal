@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { InmuebleHubPage } from '@/web/features/inmuebles/inmueble-hub-page'
+import { InmuebleFichaPage } from '@/web/features/inmuebles/inmueble-ficha-page'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default async function Page({ params }: Props) {
         </div>
       }
     >
-      <InmuebleHubPage id={id} />
+      <InmuebleFichaPage propertyId={id} />
     </Suspense>
   )
 }

@@ -22,8 +22,9 @@ export function LinkPropertyDialog({
   open,
   onOpenChange,
   caseId,
-  returnTo,
   offerId,
+  replacing = false,
+  returnTo,
   initialPropertyId,
   onLinked,
 }: {
@@ -33,9 +34,14 @@ export function LinkPropertyDialog({
   returnTo: string
   /** Offer of the purchase (`OwnerCaseInfo.offerId`); null = not a self-service offer. */
   offerId?: string | null
+  replacing?: boolean
   initialPropertyId?: string | null
   onLinked?: (propertyId: string) => void
 }) {
+  const addParams = new URLSearchParams({ caseId })
+  if (replacing) addParams.set('replace', '1')
+  if (returnTo) addParams.set('volver', returnTo)
+  const addHref = `/mis-inmuebles/nuevo?${addParams.toString()}`
   const linkOfferId = resolveLinkOfferId(offerId)
   const offerQuery = useCheckoutOffer(linkOfferId ?? '', { enabled: linkOfferId !== null })
   const propsQuery = useProperties()
@@ -73,14 +79,14 @@ export function LinkPropertyDialog({
         <DialogHeader>
           <DialogTitle>Vincula tu inmueble</DialogTitle>
           <DialogDescription>
-            Elige el inmueble de este servicio. Solo se hace una vez.
+            Elige el inmueble de este servicio. Puedes cambiarlo durante 48 horas después del pago.
             {withoutOffer ? ' Al vincularlo revisamos que sirva para este servicio.' : null}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2" role="radiogroup" aria-label="Inmuebles">
           {isLoading ? <p className="text-[13px] text-on-surface-variant">Cargando tus inmuebles…</p> : null}
           {isError ? (
-            <div className="flex items-center justify-between gap-2 rounded-2xl bg-red-50 px-4 py-3 text-[13px] text-red-700">
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-destructive/10 px-4 py-3 text-[13px] text-destructive">
               <span>No pudimos cargar tus inmuebles.</span>
               <button type="button" onClick={() => void refetch()} className="font-semibold underline">
                 Reintentar
@@ -117,15 +123,15 @@ export function LinkPropertyDialog({
             </label>
           ))}
           <Link
-            href={`/mis-inmuebles/nuevo?volver=${encodeURIComponent(returnTo)}`}
+            href={addHref}
             className="flex min-h-12 items-center gap-2 rounded-2xl border border-dashed border-indigo-200 px-4 py-3 text-[14px] font-semibold text-primary"
           >
             <Icon name="add_home" size={18} />
-            Crear un inmueble nuevo
+            Añadir inmueble
           </Link>
         </div>
         {error ? (
-          <p role="alert" className="text-[13px] font-medium text-red-600">
+          <p role="alert" className="text-[13px] font-medium text-destructive">
             {error}
           </p>
         ) : null}

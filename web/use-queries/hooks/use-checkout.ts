@@ -53,6 +53,11 @@ export type CheckoutStatus = {
   propertyLinked: boolean
 }
 
+export type OwnerFichaProgress = {
+  percent: number
+  blocks: Array<{ id: string; label: string; ready: boolean; missingHint?: string | null }>
+}
+
 export type OwnerCaseInfo = {
   trackId: string
   caseId: string
@@ -63,6 +68,9 @@ export type OwnerCaseInfo = {
   /** Self-service offer of the purchase (null for products bought another way). */
   offerId?: string | null
   itemId?: string
+  propertyProgress?: OwnerFichaProgress
+  canChangeProperty?: boolean
+  changePropertyUntil?: string | null
 }
 
 export type MyServices = { unlinked: OwnerServiceTrack[]; cases: OwnerCaseInfo[] }
@@ -148,18 +156,42 @@ export function useMyServices() {
 export function useLinkServiceProperty() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ caseId, propertyId }: { caseId: string; propertyId: string }) => {
-      const res = await apiRequest<{ propertyId: string }>(`/api/me/services/${encodeURIComponent(caseId)}/property`, {
-        method: 'PATCH',
-        body: JSON.stringify({ propertyId }),
-      })
+    mutationFn: async ({ caseId, propertyId }: { caseId: string; propertyId: string | null }) => {
+      const res = await apiRequest<{ propertyId: string | null }>(
+        `/api/me/services/${encodeURIComponent(caseId)}/property`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ propertyId }),
+        },
+      )
       if (!res.success) throw new Error(res.error)
       return res.data
     },
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.myServices })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.ownerTracks(data.propertyId) })
+      if (data.propertyId) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.ownerTracks(data.propertyId) })
+      }
       void queryClient.invalidateQueries({ queryKey: CHECKOUT_QUERY_PREFIX })
+    },
+  })
+}
+
+export function useCreatePropertyDraft(caseId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: Record<string, unknown>) => {
+      const res = await apiRequest<{ propertyId: string; created: boolean }>(
+        `/api/me/services/${encodeURIComponent(caseId)}/property-draft`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
+      if (!res.success) throw new Error(res.error)
+      return res.data
+    },
+    onSuccess: (data) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myServices })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.property(data.propertyId) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.properties })
     },
   })
 }
@@ -179,7 +211,9 @@ const ERROR_COPY: Record<string, string> = {
   SERVICE_ALREADY_ACTIVE_ON_PROPERTY: 'Ese inmueble ya tiene este servicio activo. Elige otro o agrégalo después.',
   PROPERTY_NOT_OWNED: 'Ese inmueble no está en tu cuenta.',
   BUSINESS_LINE_MISMATCH: 'Ese inmueble no es de arriendo. Elige otro o agrégalo después.',
-  PROPERTY_ALREADY_LINKED: 'Este servicio ya tiene un inmueble vinculado.',
+  PROPERTY_ALREADY_LINKED: 'Este servicio ya tiene inmueble. Cámbialo desde el detalle.',
+  PROPERTY_LINK_LOCKED: 'Ya pasaron 48 h. Si no es este inmueble, escríbele a tu agente.',
+  DRAFT_ADDRESS_REQUIRED: 'Revisa la dirección y el complemento (apto, torre, interior).',
   CHECKOUT_DISABLED: 'Por ahora contratas con un asesor. Escríbenos por WhatsApp.',
   TERMS_REQUIRED: 'Acepta los términos y el tratamiento de datos para seguir.',
   ORDER_ALREADY_PAID: 'Este pago ya está aprobado.',

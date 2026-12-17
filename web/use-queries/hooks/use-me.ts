@@ -19,7 +19,13 @@ export function useMe() {
 export function usePatchMe() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (body: { name: string; lasname: string; phone: string }) => {
+    mutationFn: async (body: {
+      name?: string
+      lasname?: string
+      phone?: string
+      documentType?: string | null
+      documentNumber?: string | null
+    }) => {
       const res = await apiRequest<PortalUser>('/api/me', {
         method: 'PATCH',
         body: JSON.stringify(body),
@@ -29,7 +35,10 @@ export function usePatchMe() {
     },
     onSuccess: (data) => {
       qc.setQueryData(queryKeys.me, data)
-      qc.invalidateQueries({ queryKey: queryKeys.session })
+      void qc.invalidateQueries({ queryKey: queryKeys.session })
+      void qc.invalidateQueries({ queryKey: queryKeys.properties })
+      void qc.invalidateQueries({ queryKey: queryKeys.myServices })
+      void qc.invalidateQueries({ queryKey: ['portal', 'property'] })
     },
   })
 }

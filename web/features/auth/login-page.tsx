@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { canonicalSafeNextPath } from '@/shared/lib/canonical-servicio-path'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -32,6 +33,8 @@ type CodeValues = z.infer<typeof codeSchema>
 export function LoginPage() {
   const reduce = useReducedMotion()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const nextPath = canonicalSafeNextPath(searchParams.get('next'))
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')
   const [apiError, setApiError] = useState<string | undefined>()
@@ -73,7 +76,11 @@ export function LoginPage() {
     }
     const me = await apiRequest<PortalUser>('/api/me')
     if (!me.success) {
-      router.push('/cuenta')
+      router.push(nextPath ?? '/cuenta')
+      return
+    }
+    if (nextPath) {
+      router.push(nextPath)
       return
     }
     router.push(isProfileComplete(me.data) ? '/mis-inmuebles' : '/cuenta')

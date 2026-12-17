@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { PublicarGratisPage } from '@/web/features/inmuebles/publicar/publicar-gratis-page'
+import { redirect } from 'next/navigation'
 
 export const metadata: Metadata = {
   title: 'Publicar gratis en tubroki.com',
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <PublicarGratisPage />
+  redirect('/mis-inmuebles/nuevo')
 }

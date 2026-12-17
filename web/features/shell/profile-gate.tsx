@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { safeNextPath } from '@/shared/lib/safe-next-path'
 import { useMe } from '@/web/use-queries/hooks/use-me'
 import { isProfileComplete } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 
 export function ProfileGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
   const { data, isLoading, isError, refetch } = useMe()
   /** Expert paints its own magical chrome — no gray skeleton flash. */
@@ -17,9 +19,11 @@ export function ProfileGate({ children }: { children: React.ReactNode }) {
     if (isLoading || isError || !data) return
     if (pathname.startsWith('/cuenta')) return
     if (!isProfileComplete(data)) {
-      router.replace('/cuenta')
+      const here = `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`
+      const next = safeNextPath(here)
+      router.replace(next ? `/cuenta?next=${encodeURIComponent(next)}` : '/cuenta')
     }
-  }, [data, isLoading, isError, pathname, router])
+  }, [data, isLoading, isError, pathname, router, searchParams])
 
   if (isLoading) {
     if (skipSkeleton) return children

@@ -13,6 +13,8 @@ export async function GET() {
       name: user.name,
       lasname: user.lasname,
       phone: user.phone,
+      documentType: user.documentType ?? null,
+      documentNumber: user.documentNumber ?? null,
     })
   } catch (e) {
     if (e instanceof PortalAuthError) return jsonFail(e.message, e.status)
@@ -59,6 +61,8 @@ export async function PATCH(request: Request) {
       name: (data as { name?: string | null }).name ?? null,
       lasname: (data as { lasname?: string | null }).lasname ?? null,
       phone: (data as { phone?: string | null }).phone ?? null,
+      documentType: (data as { documentType?: string | null }).documentType ?? null,
+      documentNumber: (data as { documentNumber?: string | null }).documentNumber ?? null,
     })
   } catch (e) {
     if (e instanceof PortalAuthError) return jsonFail(e.message, e.status)

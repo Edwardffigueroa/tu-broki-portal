@@ -13,30 +13,30 @@ describe('resolveOwnerTaskAction', () => {
     })
   })
 
-  it('maps owner tasks to the matching property hub tab or account page', () => {
+  it('maps owner tasks to the matching ficha step or account page', () => {
     expect(resolveOwnerTaskAction({ id: 'act-photos', actor: 'owner', status: 'current' }, 'p-1')).toEqual({
       kind: 'link',
-      href: '/mis-inmuebles/p-1?seccion=recursos',
+      href: '/mis-inmuebles/p-1?paso=fotos',
       label: 'Subir fotos',
     })
     expect(resolveOwnerTaskAction({ id: 'act-ctl', actor: 'owner', status: 'upcoming' }, 'p-1')).toEqual({
       kind: 'link',
-      href: '/mis-inmuebles/p-1?seccion=recursos',
+      href: '/mis-inmuebles/p-1?paso=fotos',
       label: 'Subir documentos',
     })
     expect(resolveOwnerTaskAction({ id: 'act-specs', actor: 'owner', status: 'current' }, 'p-1')).toEqual({
       kind: 'link',
-      href: '/mis-inmuebles/p-1?seccion=datos',
+      href: '/mis-inmuebles/p-1?paso=detalles',
       label: 'Completar datos',
     })
     expect(resolveOwnerTaskAction({ id: 'act-visit-hours', actor: 'owner', status: 'current' }, 'p-1')).toEqual({
       kind: 'link',
-      href: '/mis-inmuebles/p-1?seccion=agendamientos',
+      href: '/mis-inmuebles/p-1?paso=propietario',
       label: 'Configurar horarios',
     })
     expect(resolveOwnerTaskAction({ id: 'act-owner-id', actor: 'owner', status: 'current' }, 'p-1')).toEqual({
       kind: 'link',
-      href: '/cuenta',
+      href: '/mis-inmuebles/p-1?paso=propietario',
       label: 'Completar mis datos',
     })
   })

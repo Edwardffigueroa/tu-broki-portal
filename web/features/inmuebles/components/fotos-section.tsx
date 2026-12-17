@@ -17,7 +17,8 @@ import {
   useUploadPhoto,
 } from '@/web/use-queries/hooks/use-properties'
 
-const MAX = 5 * 1024 * 1024
+const MAX = 4.9 * 1024 * 1024
+const MAX_COUNT = 30
 
 export function PhotoTitle({
   photo,
@@ -58,8 +59,12 @@ export function FotosSection({ propertyId }: { propertyId: string }) {
   const photos = [...(data ?? [])].sort((a, b) => a.order - b.order)
 
   const onPick = async (file: File) => {
+    if (photos.length >= MAX_COUNT) {
+      toast.error('Puedes subir hasta 30 fotos.')
+      return
+    }
     if (file.size > MAX) {
-      toast.error('La imagen pesa más de 5 MB. Elige otra más liviana.')
+      toast.error('La imagen pesa más de 4,9 MB. Elige otra más liviana.')
       return
     }
     try {
@@ -125,7 +130,7 @@ export function FotosSection({ propertyId }: { propertyId: string }) {
         <Upload className="size-4" />
         Subir foto
       </BrandButton>
-      <Typography variant="caption">JPG, PNG o WebP. Máximo 5 MB.</Typography>
+      <Typography variant="caption">JPG, PNG o WebP. Máximo 30 fotos, 4,9 MB cada una.</Typography>
 
       {photos.length === 0 ? (
         <Typography variant="muted">Aún no hay fotos. Sube la primera cuando quieras.</Typography>

@@ -8,7 +8,8 @@ export function withInmueble(base: string, propertyId?: string | null) {
   return `${base}?${INMUEBLE_PARAM}=${encodeURIComponent(propertyId)}`
 }
 
-/** `/servicios/[trackId]` es detalle; `/servicios/productos/*` son secciones del menú. */
+/** `/servicios/[trackId]` y `/servicios/order/[orderId]` son detalle; `/servicios/productos/*` no. */
 export function isServicioDetailPath(pathname: string) {
-  return /^\/servicios\/(?!productos(\/|$))[^/]+/.test(pathname)
+  if (pathname === '/servicios' || pathname.startsWith('/servicios/productos')) return false
+  return pathname.startsWith('/servicios/')
 }

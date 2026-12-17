@@ -57,7 +57,7 @@ function mapInsurance(raw: unknown, property: OwnerProperty, propertyLabel: stri
       footer: active
         ? `Cobertura activa · #${text(item.id, '—').slice(0, 8)}`
         : 'Tu asesor te acompaña en la emisión',
-      href: `/mis-inmuebles/${property.id}?seccion=seguros`,
+      href: '/servicios',
     }
   })
 }

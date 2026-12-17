@@ -15,6 +15,9 @@ describe('withInmueble', () => {
 describe('isServicioDetailPath', () => {
   it('detalle de un servicio', () => {
     expect(isServicioDetailPath('/servicios/abc123')).toBe(true)
+    expect(isServicioDetailPath('/servicios/order/cmx1')).toBe(true)
+    expect(isServicioDetailPath('/servicios/order:cmx1')).toBe(true)
+    expect(isServicioDetailPath('/servicios/addon/pol-1')).toBe(true)
   })
 
   it('no es detalle: lista y secciones', () => {

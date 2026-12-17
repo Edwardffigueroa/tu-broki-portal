@@ -12,7 +12,7 @@ import {
 } from '@/web/use-queries/fetch-owner-service-tracks'
 import { INMUEBLE_PARAM } from './paths'
 import { propertyShortLabel } from './present'
-import { collectPaymentRows, type PaymentRow } from './payment-state'
+import { collectPaymentRows, UNLINKED_PROPERTY_LABEL, type PaymentRow } from './payment-state'
 import type { OwnerServiceTrack } from './types'
 
 export type TrackRow = { track: OwnerServiceTrack; label: string }
@@ -41,6 +41,29 @@ export function collectOwnerServices(
   }
   const payments: PaymentRow[] = collectPaymentRows(labelled, unlinked)
   return { current, history, legacy, payments }
+}
+
+/**
+ * Same split as `collectOwnerServices`, but the paid services with no property
+ * linked yet are also rows (label "Sin inmueble vinculado"). Use it where the
+ * page has no separate "sin inmueble" block, e.g. a catalog section's
+ * "Ya contratado" — otherwise a purchase made before adding the property never
+ * shows up there (ops-18 P4).
+ */
+export function collectAllOwnerRows(
+  bundles: readonly OwnerPropertyServices[],
+  unlinked: readonly OwnerServiceTrack[] = [],
+) {
+  const base = collectOwnerServices(bundles, unlinked)
+  const current = [...base.current]
+  const history = [...base.history]
+  for (const track of unlinked) {
+    if (track.payment) continue
+    const row = { track, label: UNLINKED_PROPERTY_LABEL }
+    if (track.isHistorical) history.push(row)
+    else current.push(row)
+  }
+  return { ...base, current, history }
 }
 
 /** Inmuebles del dueño + servicios de cada uno + filtro `?inmueble=` validado (compartido por todas las pantallas de Servicios). */

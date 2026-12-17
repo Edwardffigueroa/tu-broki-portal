@@ -1,4 +1,5 @@
 import type { OwnerProperty } from '@/shared/types/portal'
+import { servicioDetailPath } from './track-id'
 import type {
   OwnerServiceChild,
   OwnerServiceStatus,
@@ -101,5 +102,5 @@ export function isCurrentTrack(track: OwnerServiceTrack) {
 }
 
 export function servicioHref(track: OwnerServiceTrack) {
-  return `/servicios/${encodeURIComponent(track.id)}?inmueble=${encodeURIComponent(track.propertyId)}`
+  return servicioDetailPath(track.id, track.propertyId)
 }

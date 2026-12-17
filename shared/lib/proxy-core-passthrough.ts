@@ -11,12 +11,18 @@ import { jsonFail, jsonOk } from '@/shared/lib/api-response'
 export async function proxyCorePassthrough(
   request: Request,
   corePath: string,
-  fallbackError: string
+  fallbackError: string,
+  bodyOverride?: string
 ) {
   try {
     const { accessToken } = await requirePortalUser()
     const method = request.method
-    const body = method === 'GET' || method === 'HEAD' ? undefined : (await request.text()) || undefined
+    const body =
+      method === 'GET' || method === 'HEAD'
+        ? undefined
+        : bodyOverride !== undefined
+          ? bodyOverride
+          : (await request.text()) || undefined
     const res = await coreFetch(accessToken, corePath, { method, body })
     const parsed = (await parseCoreJson<{ success?: boolean; data?: unknown; error?: unknown }>(res)) as {
       success?: boolean

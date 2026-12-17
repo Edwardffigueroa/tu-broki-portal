@@ -5,7 +5,10 @@ import { getSupabaseAnonKey, getSupabaseUrl } from './env'
 
 /**
  * Creates a Supabase client bound to the proxy request/response cookie jar.
- * Always return `supabaseResponse` from `proxy.ts` so refreshed tokens are persisted.
+ *
+ * `supabaseResponse` is a getter: when the session is refreshed, `setAll`
+ * replaces the response. Read it *after* `getUser()` and do not destructure
+ * the object before that call, or refreshed cookies never reach the browser.
  */
 export function createSupabaseMiddlewareClient(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -26,5 +29,10 @@ export function createSupabaseMiddlewareClient(request: NextRequest) {
     },
   })
 
-  return { supabase, supabaseResponse }
+  return {
+    supabase,
+    get supabaseResponse() {
+      return supabaseResponse
+    },
+  }
 }

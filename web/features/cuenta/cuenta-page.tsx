@@ -1,7 +1,8 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { Controller, useForm } from 'react-hook-form'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { safeNextPath } from '@/shared/lib/safe-next-path'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
@@ -44,6 +45,7 @@ const softLabel = 'text-[11px] font-bold uppercase tracking-[0.08em] text-on-sur
 
 export function CuentaPage() {
   const router = useRouter()
+  const nextPath = safeNextPath(useSearchParams().get('next'))
   const { data, isLoading, isError, refetch } = useMe()
   const patch = usePatchMe()
 
@@ -59,14 +61,14 @@ export function CuentaPage() {
       : undefined,
   })
 
-  const watchedName = form.watch('name')
-  const watchedLast = form.watch('lasname')
+  const watchedName = useWatch({ control: form.control, name: 'name' })
+  const watchedLast = useWatch({ control: form.control, name: 'lasname' })
 
   const onSubmit = async (values: CuentaValues) => {
     try {
       await patch.mutateAsync(values)
       toast.success('Listo. Ya guardamos tu perfil.')
-      router.push('/mis-inmuebles')
+      router.push(nextPath ?? '/mis-inmuebles')
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'No pudimos guardar')
     }
@@ -216,7 +218,9 @@ export function CuentaPage() {
 
             <div className="rounded-2xl bg-gradient-to-r from-primary-fixed/40 via-muted to-secondary-fixed/30 px-4 py-3 text-left">
               <p className="text-[12px] font-semibold text-on-surface">
-                Después de esto entras a tu portafolio y das de alta el primer inmueble.
+                {nextPath
+                  ? 'Cuando guardes volverás a donde estabas.'
+                  : 'Después de esto entras a tu portafolio y das de alta el primer inmueble.'}
               </p>
             </div>
 
@@ -226,7 +230,11 @@ export function CuentaPage() {
               className="motion-press flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary via-primary-container to-secondary px-6 py-4 text-[15px] font-bold text-white shadow-[0_14px_32px_rgba(79,70,229,0.35)] transition hover:shadow-[0_18px_40px_rgba(79,70,229,0.42)] disabled:opacity-60"
             >
               <Icon name="arrow_forward" size={20} />
-              {patch.isPending ? 'Guardando…' : 'Continuar a mis inmuebles'}
+              {patch.isPending
+                ? 'Guardando…'
+                : nextPath
+                  ? 'Guardar y continuar'
+                  : 'Continuar a mis inmuebles'}
             </button>
           </form>
         </Form>

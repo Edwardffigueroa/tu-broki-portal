@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function Page() {
-  return <ServicioDetallePage />
+type Props = { params: Promise<{ trackId: string }> }
+
+export default async function Page({ params }: Props) {
+  const { trackId } = await params
+  return <ServicioDetallePage trackId={trackId} />
 }

@@ -25,6 +25,7 @@ export function useProperty(id: string) {
       return res.data
     },
     enabled: Boolean(id),
+    staleTime: 15_000,
   })
 }
 
@@ -78,6 +79,7 @@ export function useUpdateProperty(id: string) {
     onSuccess: (data) => {
       qc.setQueryData(queryKeys.property(id), data)
       qc.invalidateQueries({ queryKey: queryKeys.properties })
+      qc.invalidateQueries({ queryKey: queryKeys.myServices })
     },
   })
 }
@@ -96,6 +98,7 @@ export function usePublicarProperty(id: string) {
     onSuccess: (data) => {
       qc.setQueryData(queryKeys.property(id), data)
       qc.invalidateQueries({ queryKey: queryKeys.properties })
+      void qc.invalidateQueries({ queryKey: queryKeys.myServices })
     },
   })
 }
@@ -126,7 +129,11 @@ export function useUploadPhoto(propertyId: string) {
       if (!res.success) throw new Error(res.error)
       return res.data
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.photos(propertyId) }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.photos(propertyId) })
+      void qc.invalidateQueries({ queryKey: queryKeys.myServices })
+      void qc.invalidateQueries({ queryKey: queryKeys.property(propertyId) })
+    },
   })
 }
 
@@ -155,7 +162,11 @@ export function useDeletePhoto(propertyId: string) {
       )
       if (!res.success) throw new Error(res.error)
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.photos(propertyId) }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.photos(propertyId) })
+      void qc.invalidateQueries({ queryKey: queryKeys.myServices })
+      void qc.invalidateQueries({ queryKey: queryKeys.property(propertyId) })
+    },
   })
 }
 
@@ -288,7 +299,11 @@ export function useUploadDocument(id: string) {
       if (!res.success) throw new Error(res.error)
       return res.data
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.documents(id) }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.documents(id) })
+      void qc.invalidateQueries({ queryKey: queryKeys.myServices })
+      void qc.invalidateQueries({ queryKey: queryKeys.property(id) })
+    },
   })
 }
 

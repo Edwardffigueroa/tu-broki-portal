@@ -18,7 +18,8 @@ import { propertyShortLabel } from './present'
 import { PropertyFilterPills } from './property-filter-pills'
 import { ownedOffers, sectionEntries, type SectionEntry } from './section-entries'
 import { ServiceTrackCard } from './service-track-card'
-import { collectOwnerServices, useOwnerServices } from './use-owner-services'
+import { collectAllOwnerRows, useOwnerServices } from './use-owner-services'
+import { useMyServices } from '@/web/use-queries/hooks/use-checkout'
 
 export function ServicioSeccionPage({ slug }: { slug: string }) {
   const section = getCatalogSection(slug)
@@ -28,7 +29,9 @@ export function ServicioSeccionPage({ slug }: { slug: string }) {
 
 function SeccionContent({ section }: { section: CatalogSection }) {
   const { items, pathname, filterId, loadingProps, loadingServices, bundles } = useOwnerServices()
-  const { current, history } = collectOwnerServices(bundles)
+  const myServices = useMyServices()
+  // Paid services without a property are "Ya contratado" too (shown under "Todos").
+  const { current, history } = collectAllOwnerRows(bundles, myServices.data?.unlinked ?? [])
 
   const sectionCurrent = sectionEntries(current, section.slug)
   const sectionHistory = sectionEntries(history, section.slug)
@@ -46,7 +49,7 @@ function SeccionContent({ section }: { section: CatalogSection }) {
 
   const selectedProperty = filterId === 'all' ? null : (items.find((p) => p.id === filterId) ?? null)
   const propertyLabel = selectedProperty ? propertyShortLabel(selectedProperty) : null
-  const loading = loadingProps || loadingServices
+  const loading = loadingProps || loadingServices || myServices.isLoading
 
   const ownershipFor = (offerId: string): OfferOwnership => {
     const ownedIn = owned.get(offerId) ?? []

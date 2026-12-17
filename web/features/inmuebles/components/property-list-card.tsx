@@ -50,7 +50,7 @@ export function PropertyListCard({ property, className }: PropertyListCardProps)
 
   return (
     <Link
-      href={`/mis-inmuebles/${property.id}?seccion=resumen`}
+      href={`/mis-inmuebles/${property.id}`}
       className={cn('block outline-none', className)}
     >
       <article className="bubble-shadow group relative flex w-full cursor-pointer flex-col rounded-[32px] border border-indigo-50/80 bg-white p-3 transition-shadow duration-[var(--duration-ui)] hover:shadow-[0_16px_36px_-10px_rgba(79,70,229,0.18)]">

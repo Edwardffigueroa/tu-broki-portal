@@ -16,6 +16,7 @@ import { waAsesorHref } from './catalog'
 import { useMyServices } from '@/web/use-queries/hooks/use-checkout'
 import { AgentCard } from '@/web/features/checkout/agent-card'
 import { LinkPropertyDialog } from '@/web/features/checkout/link-property-dialog'
+import { ServicePropertyCard } from './service-property-card'
 import { resolveOwnerTaskAction } from './owner-task-action'
 import { PaymentHero } from './payment-track-card'
 import type { OwnerProperty } from '@/shared/types/portal'
@@ -33,43 +34,51 @@ import {
   trackProgress,
 } from './present'
 import type { OwnerServiceChild, OwnerServiceStep, OwnerServiceTask, OwnerServiceTrack } from './types'
+import { resolveServicioTrackId, servicioDetailPath, sameTrackId, trackMatchesId } from './track-id'
 
-export function ServicioDetallePage() {
-  const params = useParams<{ trackId: string }>()
+export function ServicioDetallePage({ trackId: trackIdProp }: { trackId?: string } = {}) {
+  const params = useParams<{ trackId?: string; orderId?: string }>()
   const searchParams = useSearchParams()
-  const trackId = decodeURIComponent(params.trackId ?? '')
+  const trackId = resolveServicioTrackId(
+    trackIdProp ?? (params.orderId ? `order:${params.orderId}` : params.trackId),
+  )
   const hintPropertyId = searchParams.get('inmueble')
   const { data: properties, isLoading: loadingProps } = useProperties()
   const items = useMemo(() => properties ?? [], [properties])
+  const myServices = useMyServices()
+  const caseInfo = myServices.data?.cases.find((c) => sameTrackId(c.trackId, trackId)) ?? null
+  // Paid without a property yet (portal checkout "Lo agrego después").
+  const unlinkedTrack = myServices.data?.unlinked.find((t) => trackMatchesId(t.id, trackId)) ?? null
+  const focusPropertyId = hintPropertyId || caseInfo?.propertyId || null
 
   const queries = useQueries({
-    queries: items.map((p) => ({
-      queryKey: ownerServiceTracksQueryKey(p.id),
-      queryFn: () => fetchOwnerPropertyServices(p),
-      enabled: items.length > 0,
-      staleTime: 30_000,
-    })),
+    queries: items
+      .filter((p) => !focusPropertyId || p.id === focusPropertyId)
+      .map((p) => ({
+        queryKey: ownerServiceTracksQueryKey(p.id),
+        queryFn: () => fetchOwnerPropertyServices(p),
+        enabled: items.length > 0 && !unlinkedTrack,
+        staleTime: 30_000,
+      })),
   })
 
-  const myServices = useMyServices()
   // Back from "Crear un inmueble nuevo" (?vincular=): reopen the link dialog.
   const [linkOpen, setLinkOpen] = useState(() => Boolean(searchParams.get('vincular')))
-  const loading =
-    loadingProps || myServices.isLoading || (items.length > 0 && queries.some((q) => q.isLoading))
+  const waitingTracks =
+    Boolean(focusPropertyId) &&
+    !unlinkedTrack &&
+    items.length > 0 &&
+    queries.some((q) => q.isLoading && !q.data)
+  const loading = loadingProps || myServices.isLoading || waitingTracks
   const bundles = queries.flatMap((q) => (q.data ? [q.data] : []))
-  const caseInfo = myServices.data?.cases.find((c) => c.trackId === trackId) ?? null
-  // Paid without a property yet (portal checkout "Lo agrego después").
-  const unlinkedTrack = myServices.data?.unlinked.find((t) => t.id === trackId) ?? null
   const bundleMatch: { track: OwnerServiceTrack; property: OwnerProperty | null } | undefined = bundles
     .flatMap((bundle) => bundle.tracks.map((track) => ({ track, property: bundle.property })))
-    .find((row) => row.track.id === trackId)
-    ?? (hintPropertyId
-      ? bundles
-          .filter((b) => b.property.id === hintPropertyId)
-          .flatMap((bundle) => bundle.tracks.map((track) => ({ track, property: bundle.property })))
-          .find((row) => row.track.id === trackId)
-      : undefined)
-  const match = bundleMatch ?? (unlinkedTrack ? { track: unlinkedTrack, property: null } : undefined)
+    .find((row) => trackMatchesId(row.track.id, trackId))
+  const linkedProperty =
+    items.find((p) => p.id === (hintPropertyId || caseInfo?.propertyId || '')) ?? null
+  const match =
+    bundleMatch ??
+    (unlinkedTrack ? { track: unlinkedTrack, property: null } : undefined)
 
   const backHref = hintPropertyId
     ? `/servicios?inmueble=${encodeURIComponent(hintPropertyId)}`
@@ -86,6 +95,44 @@ export function ServicioDetallePage() {
   }
 
   if (!match) {
+    if (caseInfo) {
+      return (
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-10">
+          <div className="flex items-center gap-3">
+            <Link
+              href={backHref}
+              aria-label="Volver a servicios"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-indigo-100/80 bg-white text-on-surface shadow-sm"
+            >
+              <Icon name="arrow_back_ios_new" size={18} />
+            </Link>
+            <h1 className="truncate text-[17px] font-semibold tracking-tight text-on-surface">
+              Detalle del servicio
+            </h1>
+          </div>
+          {caseInfo.agent ? <AgentCard agent={caseInfo.agent} serviceTitle="Tu servicio" /> : null}
+          <ServicePropertyCard
+            property={linkedProperty}
+            caseId={caseInfo.caseId}
+            progress={caseInfo.propertyProgress ?? null}
+            canChangeProperty={caseInfo.canChangeProperty}
+            changePropertyUntil={caseInfo.changePropertyUntil}
+            onPickExisting={() => setLinkOpen(true)}
+          />
+          <p className="text-[14px] text-on-surface-variant">
+            El protocolo de este servicio se está armando. Ya puedes completar el inmueble.
+          </p>
+          <LinkPropertyDialog
+            open={linkOpen}
+            onOpenChange={setLinkOpen}
+            caseId={caseInfo.caseId}
+            offerId={caseInfo.offerId}
+            returnTo={servicioDetailPath(trackId, hintPropertyId)}
+            initialPropertyId={searchParams.get('vincular')}
+          />
+        </div>
+      )
+    }
     return (
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3 rounded-3xl bg-white p-8 text-center shadow-[0_12px_32px_-12px_rgba(53,37,205,0.12)]">
         <Icon name="search_off" className="text-on-surface-variant" size={32} />
@@ -162,27 +209,15 @@ export function ServicioDetallePage() {
 
       {caseInfo ? <AgentCard agent={caseInfo.agent} serviceTitle={track.title} /> : null}
 
-      {!property && caseInfo ? (
-        <div className="flex flex-col gap-3 rounded-3xl border border-primary/30 bg-primary-fixed/30 p-5">
-          <div className="flex items-start gap-3">
-            <Icon name="home_work" className="mt-0.5 text-primary" size={22} />
-            <div>
-              <p className="text-[15px] font-semibold text-on-surface">Vincula tu inmueble</p>
-              <p className="text-[13px] text-on-surface-variant">
-                Con el inmueble arrancamos con fotos, datos y horarios de visita. Puedes hacerlo aunque el servicio ya
-                esté en curso.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setLinkOpen(true)}
-            className="h-11 rounded-full bg-primary px-5 text-[14px] font-semibold text-white"
-          >
-            Vincular inmueble
-          </button>
-        </div>
-      ) : null}
+      <ServicePropertyCard
+        property={property}
+        caseId={caseInfo?.caseId ?? null}
+        progress={caseInfo?.propertyProgress ?? null}
+        canChangeProperty={caseInfo?.canChangeProperty}
+        changePropertyUntil={caseInfo?.changePropertyUntil}
+        returnTo={servicioDetailPath(trackId, hintPropertyId)}
+        onPickExisting={() => setLinkOpen(true)}
+      />
 
       <section className="relative overflow-hidden rounded-3xl border border-primary-fixed/40 bg-white p-5 shadow-[0_12px_32px_-12px_rgba(53,37,205,0.12)]">
         <div className="mb-4 flex items-start justify-between gap-3">
@@ -226,24 +261,6 @@ export function ServicioDetallePage() {
               Inmueble
             </span>
             <p className="mt-1 truncate text-[15px] font-semibold text-on-surface">{label}</p>
-            {property ? (
-              <Link
-                href={`/mis-inmuebles/${property.id}`}
-                className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-bold text-primary"
-              >
-                Ver inmueble
-                <Icon name="arrow_forward" size={14} />
-              </Link>
-            ) : caseInfo ? (
-              <button
-                type="button"
-                onClick={() => setLinkOpen(true)}
-                className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-bold text-primary"
-              >
-                Vincular inmueble
-                <Icon name="add_home" size={14} />
-              </button>
-            ) : null}
           </div>
           <div className="rounded-2xl border border-indigo-50 bg-[#f1f3f9]/80 p-3">
             <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
@@ -297,18 +314,18 @@ export function ServicioDetallePage() {
         </div>
       </section>
 
-      {track.children.length > 0 ? (
+      {(track.children ?? []).length > 0 ? (
         <section className="rounded-3xl border border-indigo-50 bg-white p-5 shadow-[0_10px_25px_-10px_rgba(0,0,0,0.06)]">
           <h3 className="mb-3 text-[17px] font-bold text-on-surface">Incluido en este paquete</h3>
           <div className="flex flex-col gap-2.5">
-            {track.children.map((child) => (
+            {(track.children ?? []).map((child) => (
               <ChildRow key={child.id} child={child} />
             ))}
           </div>
         </section>
       ) : null}
 
-      {track.steps.length > 0 ? (
+      {(track.steps ?? []).length > 0 ? (
         <StepsTimeline track={track} />
       ) : (
         <section className="rounded-3xl border border-indigo-50 bg-white p-5 text-[14px] text-on-surface-variant shadow-[0_10px_25px_-10px_rgba(0,0,0,0.06)]">
@@ -316,9 +333,9 @@ export function ServicioDetallePage() {
         </section>
       )}
 
-      {track.currentTasks.length > 0 ? (
+      {(track.currentTasks ?? []).length > 0 ? (
         <TasksBlock
-          tasks={track.currentTasks}
+          tasks={track.currentTasks ?? []}
           propertyId={property?.id ?? null}
           agent={caseInfo?.agent ?? null}
           onLinkProperty={caseInfo && !property ? () => setLinkOpen(true) : undefined}
@@ -339,13 +356,14 @@ export function ServicioDetallePage() {
         </div>
       </aside>
 
-      {caseInfo && !property ? (
+      {caseInfo ? (
         <LinkPropertyDialog
           open={linkOpen}
           onOpenChange={setLinkOpen}
           caseId={caseInfo.caseId}
           offerId={caseInfo.offerId}
-          returnTo={`/servicios/${encodeURIComponent(trackId)}`}
+          replacing={Boolean(property)}
+          returnTo={servicioDetailPath(trackId, hintPropertyId)}
           initialPropertyId={searchParams.get('vincular')}
         />
       ) : null}
