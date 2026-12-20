@@ -30,7 +30,24 @@ export type OwnerServiceChild = {
   progressPercent: number | null
   phase: { current: number; total: number; name: string | null } | null
   steps: OwnerServiceStep[]
+  /** ops-19: policy only — each tenant in the request with their insurer phase. */
+  tenants?: OwnerPolicyTenant[]
 }
+
+export type OwnerPolicyTenant = { name: string; phase: string | null; phaseLabel: string }
+
+/** ops-19: applicants by visible status; hidden ones only turn on `contacting`. */
+export type OwnerApplicantsSummary = {
+  byStatus: Array<{ status: string; label: string; count: number }>
+  total: number
+  contacting: boolean
+}
+
+/** ops-19: «Contrato y firma» as the owner sees it. */
+export type OwnerContractView =
+  | { kind: 'pending' }
+  | { kind: 'insurer'; tenantPhase: string | null; tenantName?: string; nextStep: string; done: boolean }
+  | { kind: 'tubroki'; steps: Array<{ key: string; label: string; done: boolean }> }
 
 export type OwnerServiceTask = {
   id: string
@@ -76,6 +93,8 @@ export type OwnerServiceTrack = {
   currentTasks: OwnerServiceTask[]
   currentServiceTitle: string | null
   payment?: OwnerServicePayment | null
+  applicantsSummary?: OwnerApplicantsSummary
+  contractView?: OwnerContractView
 }
 
 export type OwnerServiceTracksView = {

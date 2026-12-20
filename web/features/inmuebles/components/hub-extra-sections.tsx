@@ -251,7 +251,10 @@ export function InteresadosSection({ propertyId }: { propertyId: string }) {
               <Row
                 key={text(c.id, String(i))}
                 title={text(c.name ?? `${c.firstName ?? ''} ${c.lastName ?? ''}`.trim(), 'Interesado')}
-                meta={`${text(c.phone ?? c.email)} · ${text(c.status)}`}
+                // ops-19: readable status and, for insurance tenants, the insurer phase.
+                meta={[text(c.phone ?? c.email), text(c.statusLabel ?? c.status), c.insurancePhaseLabel ? `Aseguradora: ${text(c.insurancePhaseLabel)}` : null]
+                  .filter(Boolean)
+                  .join(' · ')}
               />
             ))}
           </div>

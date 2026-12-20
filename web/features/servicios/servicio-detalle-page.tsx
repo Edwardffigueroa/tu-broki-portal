@@ -21,6 +21,7 @@ import { resolveOwnerTaskAction } from './owner-task-action'
 import { PaymentHero } from './payment-track-card'
 import type { OwnerProperty } from '@/shared/types/portal'
 import { ProtocolProgress } from './protocol-progress'
+import { ApplicantsSummaryCard, ContractProgressCard, PolicyTenantsList } from './ops19-owner-cards'
 import {
   actorLabel,
   childIcon,
@@ -333,6 +334,9 @@ export function ServicioDetallePage({ trackId: trackIdProp }: { trackId?: string
         </section>
       )}
 
+      {track.applicantsSummary ? <ApplicantsSummaryCard summary={track.applicantsSummary} /> : null}
+      {track.contractView ? <ContractProgressCard view={track.contractView} /> : null}
+
       {(track.currentTasks ?? []).length > 0 ? (
         <TasksBlock
           tasks={track.currentTasks ?? []}
@@ -430,6 +434,7 @@ function ChildRow({ child }: { child: OwnerServiceChild }) {
       ) : child.statusDetail ? (
         <p className="text-[12px] text-on-surface-variant">{child.statusDetail}</p>
       ) : null}
+      {child.tenants && child.tenants.length > 0 ? <PolicyTenantsList tenants={child.tenants} /> : null}
     </div>
   )
 }
