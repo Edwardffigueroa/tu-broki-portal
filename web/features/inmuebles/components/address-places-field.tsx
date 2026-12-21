@@ -12,6 +12,8 @@ import { placesListboxKey } from '@/web/features/inmuebles/lib/places-listbox'
 import { softInput, softLabel } from '@/web/features/inmuebles/lib/soft-form-styles'
 import type { FichaValues } from '@/web/features/inmuebles/ficha/ficha-values'
 
+const COMPLEMENT_PARTS = ['Apto', 'Torre', 'Bloque', 'Casa', 'Interior', 'Local', 'No aplica'] as const
+
 type Suggestion = { id: string; label: string; secondaryText?: string }
 type PlaceLocation = {
   address: string
@@ -99,9 +101,9 @@ export function AddressPlacesField() {
         name="address"
         control={control}
         render={({ field }) => (
-          <div className="space-y-2">
+          <div id="ficha-address" className="space-y-2">
             <Label htmlFor="address" className={softLabel}>
-              Dirección
+              Dirección<span className="ml-0.5 text-destructive" aria-hidden="true">*</span>
             </Label>
             <Input
               id="address"
@@ -112,7 +114,9 @@ export function AddressPlacesField() {
               aria-activedescendant={open && suggestions[active] ? `address-opt-${active}` : undefined}
               placeholder="Ej: Cra 43A # 1-50"
               autoComplete="off"
-              className={softInput}
+              className={cn(softInput, addressError && 'ring-2 ring-destructive/40')}
+              aria-invalid={Boolean(addressError)}
+              maxLength={200}
               value={field.value}
               onChange={(event) => {
                 field.onChange(event.target.value)
@@ -162,18 +166,46 @@ export function AddressPlacesField() {
         name="addressComplement"
         control={control}
         render={({ field }) => (
-          <div className="space-y-2">
+          <div id="ficha-addressComplement" className="space-y-2">
             <Label htmlFor="addressComplement" className={softLabel}>
-              Complemento de dirección
+              Complemento de dirección<span className="ml-0.5 text-destructive" aria-hidden="true">*</span>
             </Label>
             <Input
               id="addressComplement"
-              className={softInput}
+              className={cn(softInput, complementError && 'ring-2 ring-destructive/40')}
               placeholder="Apto 502, Torre 3"
+              maxLength={120}
+              aria-invalid={Boolean(complementError)}
               value={field.value}
               onChange={field.onChange}
+              onBlur={() => field.onChange(field.value.replace(/\s+/g, ' ').replace(/^,\s*|,\s*$/g, '').trim())}
             />
-            <p className="text-xs text-muted-foreground">Complemento: apartamento, torre, interior o local.</p>
+            <div className="flex flex-wrap gap-2" aria-label="Agregar al complemento">
+              {COMPLEMENT_PARTS.map((part) => (
+                <button
+                  key={part}
+                  type="button"
+                  className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+                  onClick={() => {
+                    const current = String(field.value ?? '').trim()
+                    if (part === 'No aplica') {
+                      field.onChange('No aplica')
+                      return
+                    }
+                    const base = current === 'No aplica' ? '' : current
+                    field.onChange(base ? `${base}, ${part} ` : `${part} `)
+                    window.setTimeout(() => {
+                      const input = document.getElementById('addressComplement') as HTMLInputElement | null
+                      input?.focus()
+                      input?.setSelectionRange(input.value.length, input.value.length)
+                    }, 0)
+                  }}
+                >
+                  {part === 'No aplica' ? 'No aplica (casa o lote)' : `+ ${part}`}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">Toca para agregar y escribe el número.</p>
             {typeof complementError === 'string' ? <p className="text-xs text-destructive">{complementError}</p> : null}
           </div>
         )}

@@ -52,9 +52,14 @@ export function ServiciosPage() {
   const showEmpty = visibleCount === 0 && allHistory.length === 0 && filteredPayments.length === 0
   const loadingAll = loadingProps || loadingServices || (filterId === 'all' && myServices.isLoading)
 
+  // Lo pagado sin inmueble vinculado también cuenta (solo en "Todos"), como en el menú.
+  const sectionRows = [
+    ...filteredCurrent,
+    ...unlinkedActive.map((track) => ({ track, label: 'Sin inmueble vinculado' })),
+  ]
   const sectionCounts: Partial<Record<CatalogSectionSlug, number>> = {}
   for (const section of CATALOG_SECTIONS) {
-    sectionCounts[section.slug] = ownedSectionCount(filteredCurrent, section.slug)
+    sectionCounts[section.slug] = ownedSectionCount(sectionRows, section.slug)
   }
 
   return (

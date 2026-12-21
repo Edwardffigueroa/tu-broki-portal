@@ -11,6 +11,8 @@ import { useProperties } from '@/web/use-queries/hooks/use-properties'
 import { motion, useReducedMotion } from '@/shared/motion/react'
 import { DURATION, EASE_OUT } from '@/shared/motion/tokens'
 import { AiStar } from '@/web/features/expert/ai-star'
+import { DaptaBrokiWidget } from '@/web/features/chat/dapta-broki-widget'
+import { NotificationsBell } from '@/web/features/notifications/notifications-bell'
 import {
   FINANZAS_SUBNAV,
   finanzasSectionLabel,
@@ -106,7 +108,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     rawServiciosInmueble && (loadingProperties || propertyItems.some((p) => p.id === rawServiciosInmueble))
       ? rawServiciosInmueble
       : null
-  const { counts: sectionCounts, isLoading: loadingSectionCounts } = useSectionCounts({
+  const { counts: sectionCounts, total: servicesTotal, isLoading: loadingSectionCounts } = useSectionCounts({
     inmuebleId: serviciosInmueble,
     enabled: onServicios,
   })
@@ -230,13 +232,28 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                           href={withInmueble('/servicios', serviciosInmueble)}
                           aria-current={pathname === '/servicios' ? 'page' : undefined}
                           className={cn(
-                            'truncate rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors',
+                            'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors',
                             pathname === '/servicios' || isServicioDetailPath(pathname)
                               ? SUBNAV_SELECTED
                               : 'text-on-surface-variant hover:bg-muted hover:text-on-surface'
                           )}
                         >
-                          Servicios contratados
+                          <span className="truncate">Servicios contratados</span>
+                          {loadingSectionCounts ? null : (
+                            <span
+                              className={cn(
+                                'ml-auto min-w-[20px] shrink-0 rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold tabular-nums',
+                                pathname === '/servicios' || isServicioDetailPath(pathname)
+                                  ? 'bg-white/25 text-white'
+                                  : servicesTotal > 0
+                                    ? 'bg-primary-fixed text-primary'
+                                    : 'bg-muted text-on-surface-variant'
+                              )}
+                              aria-label={`${servicesTotal} servicio${servicesTotal === 1 ? '' : 's'} contratado${servicesTotal === 1 ? '' : 's'}`}
+                            >
+                              {servicesTotal}
+                            </span>
+                          )}
                         </Link>
                         {CATALOG_SECTIONS.map((section) => {
                           const selected = pathname === `/servicios/productos/${section.slug}`
@@ -444,18 +461,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               >
                 <AiStar size={18} />
               </Link>
-              <button
-                type="button"
-                aria-label="Notificaciones"
-                className={cn(
-                  'motion-press relative flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition hover:text-primary',
-                  immersiveExpert
-                    ? 'border-white/15 bg-white/10 text-violet-100 hover:text-white'
-                    : 'border-indigo-50/60 bg-white text-on-surface-variant'
-                )}
-              >
-                <Icon name="notifications" size={20} />
-              </button>
+              <NotificationsBell immersive={immersiveExpert} />
               <Link
                 href="/cuenta"
                 aria-label="Perfil"
@@ -534,6 +540,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
       )}
+      <DaptaBrokiWidget />
     </div>
   )
 }

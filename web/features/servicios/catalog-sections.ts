@@ -64,7 +64,7 @@ export const CATALOG_SECTIONS: readonly CatalogSection[] = [
   },
   {
     slug: 'contratos',
-    title: 'Crear contratos',
+    title: 'Contratos',
     emptyNoun: 'contratos creados con TuBroki',
     icon: 'description',
     iconTone: 'bg-secondary-fixed text-secondary',

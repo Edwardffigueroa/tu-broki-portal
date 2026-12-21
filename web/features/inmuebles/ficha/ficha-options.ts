@@ -40,6 +40,21 @@ export const STRATUM_OPTIONS: FichaOption[] = [
   { value: 'na', label: 'N/A' },
 ]
 
+export const FLOOR_OPTIONS: FichaOption[] = [
+  { value: 'Sótano', label: 'Sótano' },
+  { value: 'Semisótano', label: 'Semisótano' },
+  { value: '1', label: '1 (primer piso)' },
+  ...Array.from({ length: 39 }, (_, index) => ({ value: String(index + 2), label: String(index + 2) })),
+  { value: 'Más de 40', label: 'Más de 40' },
+]
+
+export const CONTRACT_MONTH_OPTIONS: FichaOption[] = [
+  { value: '6', label: '6 meses' },
+  { value: '12', label: '12 meses' },
+  { value: '24', label: '24 meses' },
+  { value: '36', label: '36 meses' },
+]
+
 export const AMENITY_OPTIONS: FichaOption[] = [
   { value: 'piscina', label: 'Piscina' },
   { value: 'gym', label: 'Gimnasio' },
@@ -155,8 +170,8 @@ export const VISIT_SLOTS = [
 ] as const
 
 export const FICHA_DOCUMENTS = [
-  { name: 'Cédula del propietario', hint: 'Cédula o NIT de quien arrienda.' },
-  { name: 'Certificado de tradición', hint: 'El CTL reciente del inmueble.' },
+  { name: 'Cédula del propietario', hint: 'Cédula o NIT de quien arrienda, legible y a color.' },
+  { name: 'Certificado de tradición', hint: 'Expedido hace máximo 60 días. PDF preferiblemente.' },
   { name: 'Paz y salvo predial', hint: 'Opcional.' },
   { name: 'Paz y salvo administración', hint: 'Opcional.' },
   { name: 'Escritura', hint: 'Opcional.' },

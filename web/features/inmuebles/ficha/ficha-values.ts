@@ -1,6 +1,7 @@
 import type { OwnerProperty, PortalUser } from '@/shared/types/portal'
 import { normalizePropertyType } from '@/shared/lib/property-catalog-options'
 import { VISIT_DAYS } from './ficha-options'
+import { formatCopInput, formatPhoneInput } from './ficha-input'
 
 export type FichaValues = {
   propertyType: string
@@ -146,6 +147,11 @@ function textNum(value: number | null | undefined): string {
   return value == null ? '' : String(value)
 }
 
+/** 65.5 → "65,5" so it matches what the area field lets you type. */
+function decimalText(value: number | null | undefined): string {
+  return value == null ? '' : String(value).replace('.', ',')
+}
+
 function splitName(full: string | null | undefined): { first: string; last: string } {
   const parts = (full ?? '').trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return { first: '', last: '' }
@@ -186,9 +192,9 @@ export function fichaValuesFromSources(property: OwnerProperty | null, me: Porta
     propertyCondition: property?.propertyCondition ?? '',
     description: property?.description ?? '',
     officialId: property?.officialId || property?.ctl || '',
-    area: textNum(property?.area),
-    privateAreaM2: textNum(property?.privateAreaM2),
-    lotAreaM2: textNum(property?.lotAreaM2),
+    area: decimalText(property?.area),
+    privateAreaM2: decimalText(property?.privateAreaM2),
+    lotAreaM2: decimalText(property?.lotAreaM2),
     bedrooms: textNum(property?.bedrooms),
     bathrooms: textNum(property?.bathrooms),
     halfBathrooms: textNum(property?.halfBathrooms),
@@ -210,10 +216,10 @@ export function fichaValuesFromSources(property: OwnerProperty | null, me: Porta
     trashDepositLocation: property?.trashDepositLocation ?? '',
     videoLink: property?.videoLink ?? '',
     tour360: property?.tour360 ?? '',
-    rentalPrice: textNum(property?.rentalPrice),
-    adminFee: textNum(property?.adminFee),
+    rentalPrice: formatCopInput(textNum(property?.rentalPrice)),
+    adminFee: formatCopInput(textNum(property?.adminFee)),
     adminIncluded: Boolean(property?.adminIncluded),
-    publicServicesApprox: textNum(property?.publicServicesApprox),
+    publicServicesApprox: formatCopInput(textNum(property?.publicServicesApprox)),
     publicServicesIncluded: Boolean(property?.publicServicesIncluded),
     publicServicesBilling: property?.publicServicesBilling ?? '',
     depositConditions: property?.depositConditions ?? '',
@@ -230,11 +236,11 @@ export function fichaValuesFromSources(property: OwnerProperty | null, me: Porta
     showingPerson: property?.showingPerson ?? [],
     showingPersonFirstName: name.first,
     showingPersonLastName: name.last,
-    visitPhone: property?.visitPhone ?? '',
+    visitPhone: formatPhoneInput(property?.visitPhone ?? ''),
     visitEmail: property?.visitEmail ?? '',
     visitSchedule: schedule,
     documentType: me?.documentType ?? '',
     documentNumber: me?.documentNumber ?? '',
-    ownerPhone: me?.phone ?? '',
+    ownerPhone: formatPhoneInput(me?.phone ?? ''),
   }
 }

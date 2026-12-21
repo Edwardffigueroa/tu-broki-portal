@@ -12,6 +12,7 @@ import {
   draftPayload,
   extraCreatePayload,
   payloadForStep,
+  payloadForSteps,
   profilePatchFromFicha,
   standaloneCreatePayload,
 } from './ficha-payload'
@@ -69,11 +70,12 @@ export function useFichaSave() {
     }
   }
 
-  async function saveStep(id: string, step: FichaStepId, values: FichaValues, me: PortalUser | undefined) {
+  /** Saves every changed step in one request (plus the owner profile if it changed). */
+  async function saveSteps(id: string, steps: FichaStepId[], values: FichaValues, me: PortalUser | undefined) {
     setSaving(true)
     try {
-      await putProperty(id, payloadForStep(step, values, 'update'))
-      if (step !== 'propietario') return
+      await putProperty(id, payloadForSteps(steps, values))
+      if (!steps.includes('propietario')) return
       const profile = profilePatchFromFicha(values, me)
       if (profile) await patchMe.mutateAsync(profile)
     } finally {
@@ -83,8 +85,8 @@ export function useFichaSave() {
 
   return {
     createDraft,
+    saveSteps,
     saveCreateExtras,
-    saveStep,
     pending: saving || create.isPending || patchMe.isPending,
   }
 }

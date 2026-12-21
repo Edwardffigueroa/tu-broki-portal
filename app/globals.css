@@ -122,6 +122,16 @@
     @apply antialiased;
   }
 
+  /* Tailwind v4 dejó los botones con cursor normal: que se sientan clicables. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='radio'],
+  [role='tab'],
+  label[for],
+  select {
+    cursor: pointer;
+  }
+
   body {
     @apply bg-surface text-on-surface min-h-dvh;
     font-feature-settings: "ss01", "cv01";

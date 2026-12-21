@@ -34,7 +34,7 @@ export function InmuebleFichaPage({ propertyId }: { propertyId?: string }) {
 
   if (me.isLoading || (propertyId && propertyQuery.isLoading)) {
     return (
-      <div className="mx-auto w-full max-w-lg space-y-4" aria-busy="true">
+      <div className="mx-auto w-full max-w-lg space-y-4 lg:max-w-none" aria-busy="true">
         <Skeleton className="h-28 w-full rounded-3xl" />
         <Skeleton className="h-16 w-full rounded-2xl" />
         <Skeleton className="h-64 w-full rounded-3xl" />

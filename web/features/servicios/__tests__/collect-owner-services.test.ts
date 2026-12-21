@@ -2,7 +2,7 @@ jest.mock('next/navigation', () => ({}))
 jest.mock('@/web/use-queries/hooks/use-properties', () => ({}))
 
 import { collectAllOwnerRows, collectOwnerServices } from '@/web/features/servicios/use-owner-services'
-import { sectionEntries } from '@/web/features/servicios/section-entries'
+import { ownedSectionCount, ownedTotalCount, sectionEntries } from '@/web/features/servicios/section-entries'
 import type { OwnerPropertyServices } from '@/web/use-queries/fetch-owner-service-tracks'
 import { currentTrackCount, pendingPaymentCount } from '@/web/use-queries/fetch-owner-service-tracks'
 import { makePayment, makeTrack } from './payment-fixtures'
@@ -59,5 +59,23 @@ describe('collectAllOwnerRows (ops-18: Ya contratado includes services without a
     const unlinked = [makeTrack({ id: 'gc', kind: 'package', title: 'Todo para arrendar' })]
     const { current } = collectAllOwnerRows([], unlinked)
     expect(sectionEntries(current, 'gestion-completa').map((e) => e.track.id)).toContain('gc')
+  })
+
+  it('the side menu counts a paid Gestión completa that has no property yet', () => {
+    const unlinked = [makeTrack({ id: 'gc', kind: 'package', title: 'Todo para arrendar', status: 'active' })]
+    expect(ownedSectionCount(collectOwnerServices([]).current, 'gestion-completa')).toBe(0)
+    expect(ownedSectionCount(collectAllOwnerRows([], unlinked).current, 'gestion-completa')).toBe(1)
+  })
+})
+
+describe('ownedTotalCount (menu: Servicios contratados)', () => {
+  it('adds up the sections without counting a service twice', () => {
+    const rows = [
+      // Its title matches both Publicaciones and Contratos: one service.
+      { track: makeTrack({ id: 'mix', kind: 'service', title: 'Publicación y contrato', status: 'active' }), label: 'Apto' },
+      { track: makeTrack({ id: 'gc', kind: 'package', title: 'Todo para arrendar', status: 'active' }), label: 'Apto' },
+      { track: makeTrack({ id: 'wish', kind: 'service', title: 'Contrato', status: 'pending' }), label: 'Apto' },
+    ]
+    expect(ownedTotalCount(rows)).toBe(2)
   })
 })

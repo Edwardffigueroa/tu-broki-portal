@@ -114,6 +114,19 @@ export function ownedSectionCount(
   return sectionEntries(rows, slug).filter((entry) => isOwnedStatus(entry.track.status)).length
 }
 
+/**
+ * Total para "Servicios contratados": la suma de las secciones, sin contar dos veces
+ * un servicio que aparece en más de una. La póliza o Te Cuida dentro de Gestión
+ * completa sí suman aparte, porque son servicios propios.
+ */
+export function ownedTotalCount(rows: readonly SectionSourceRow[]): number {
+  const keys = new Set<string>()
+  for (const slug of Object.keys(KEYWORDS) as CatalogSectionSlug[]) {
+    for (const entry of sectionEntries(rows, slug)) if (isOwnedStatus(entry.track.status)) keys.add(entry.key)
+  }
+  return keys.size
+}
+
 /** Slugs de las secciones donde aparece un servicio. Solo lo usan las pruebas; la UI usa `sectionEntries`. */
 export function trackSectionSlugs(track: OwnerServiceTrack): CatalogSectionSlug[] {
   const slugs = (Object.keys(KEYWORDS) as CatalogSectionSlug[]).filter(

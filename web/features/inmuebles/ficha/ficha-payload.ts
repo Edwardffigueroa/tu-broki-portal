@@ -1,6 +1,7 @@
 import type { PortalUser } from '@/shared/types/portal'
 import type { FichaStepId } from './ficha-steps'
 import type { FichaValues } from './ficha-values'
+import { fichaVisibility, normalizeDocumentNumber, normalizeOfficialId } from './ficha-input'
 
 export function parseCopMoney(value: string): number | undefined {
   const cleaned = value.replace(/[\s$]/g, '')
@@ -117,9 +118,15 @@ export function payloadForStep(
     }
     return updating ? cleanEntries(data) : keep(data)
   }
+  const show = fichaVisibility(values)
+  /** Fields hidden for this type (or by a "no" answer) are cleared, not left stale. */
+  const shown = <T,>(visible: boolean, value: T): T | null | undefined =>
+    visible ? value : updating ? null : undefined
+  const officialIdRaw = values.officialId.trim() ? normalizeOfficialId(values.officialId) : ''
+
   if (step === 'detalles') {
     const estrato = values.estrato === 'na' ? null : numOrNull(parseIntField(values.estrato))
-    const officialId = textOrNull(values.officialId)
+    const officialId = textOrNull(officialIdRaw)
     const data = {
       propertyRegime: textOrNull(values.propertyRegime),
       accessType: textOrNull(values.accessType),
@@ -130,31 +137,31 @@ export function payloadForStep(
       ctl: officialId,
       area: numOrNull(parseDecimal(values.area)),
       privateAreaM2: numOrNull(parseDecimal(values.privateAreaM2)),
-      lotAreaM2: numOrNull(parseDecimal(values.lotAreaM2)),
-      bedrooms: numOrNull(parseIntField(values.bedrooms)),
-      bathrooms: numOrNull(parseIntField(values.bathrooms)),
+      lotAreaM2: shown(show.lotArea, numOrNull(parseDecimal(values.lotAreaM2))),
+      bedrooms: shown(show.bedrooms, numOrNull(parseIntField(values.bedrooms))),
+      bathrooms: shown(show.bathrooms, numOrNull(parseIntField(values.bathrooms))),
       halfBathrooms: numOrNull(parseIntField(values.halfBathrooms)),
       parkingSpaces: numOrNull(parseIntField(values.parkingSpaces)),
       estrato,
-      floor: textOrNull(values.floor),
-      floorsCount: numOrNull(parseIntField(values.floorsCount)),
+      floor: shown(show.floor, textOrNull(values.floor)),
+      floorsCount: shown(show.floorsCount, numOrNull(parseIntField(values.floorsCount))),
       antiquity: numOrNull(parseIntField(values.antiquity)),
       amenities: values.amenities,
       propertyFeatures: values.propertyFeatures,
-      serviceBedrooms: numOrNull(parseIntField(values.serviceBedrooms)),
-      serviceBathrooms: numOrNull(parseIntField(values.serviceBathrooms)),
-      parkingUseType: textOrNull(values.parkingUseType),
-      parkingType: textOrNull(values.parkingType),
-      parkingLocation: textOrNull(values.parkingLocation),
-      parkingCondition: textOrNull(values.parkingCondition),
+      serviceBedrooms: shown(show.serviceRooms, numOrNull(parseIntField(values.serviceBedrooms))),
+      serviceBathrooms: shown(show.serviceRooms, numOrNull(parseIntField(values.serviceBathrooms))),
+      parkingUseType: shown(show.parkingDetails, textOrNull(values.parkingUseType)),
+      parkingType: shown(show.parkingDetails, textOrNull(values.parkingType)),
+      parkingLocation: shown(show.parkingDetails, textOrNull(values.parkingLocation)),
+      parkingCondition: shown(show.parkingDetails, textOrNull(values.parkingCondition)),
       trashDeposit: values.trashDeposit === 'si' ? true : values.trashDeposit === 'no' ? false : undefined,
-      trashDepositCount: numOrNull(parseIntField(values.trashDepositCount)),
-      trashDepositLocation: textOrNull(values.trashDepositLocation),
+      trashDepositCount: shown(show.trashDetails, numOrNull(parseIntField(values.trashDepositCount))),
+      trashDepositLocation: shown(show.trashDetails, textOrNull(values.trashDepositLocation)),
     }
     return updating ? cleanEntries(data) : keep(data)
   }
   if (step === 'fotos') {
-    const officialId = textOrNull(values.officialId)
+    const officialId = textOrNull(officialIdRaw)
     const data = {
       officialId,
       ctl: officialId,
@@ -176,12 +183,12 @@ export function payloadForStep(
       availableDate: availableDateIso(values.availableDate) ?? (updating ? null : undefined),
       furnished: (FURNISHED_CORE[values.furnished] ?? values.furnished) || undefined,
       petsRules: values.petsRules,
-      maxOccupants: numOrNull(parseIntField(values.maxOccupants)),
+      maxOccupants: shown(show.occupants, numOrNull(parseIntField(values.maxOccupants))),
       rules: textOrNull(values.rules),
       likedMost: textOrNull(values.likedMost),
       makesSpecial: textOrNull(values.makesSpecial),
       nearbyPlaces: textOrNull(values.nearbyPlaces),
-      includedServices: values.includedServices,
+      includedServices: show.includedServices ? values.includedServices : [],
     }
     return updating ? cleanEntries(data) : keep(data)
   }
@@ -189,8 +196,8 @@ export function payloadForStep(
   const data = {
     showingPerson: values.showingPerson,
     showingPersonName: showingPersonName || (updating ? null : undefined),
-    visitPhone: textOrNull(values.visitPhone),
-    visitEmail: values.visitEmail.trim(),
+    visitPhone: textOrNull(values.visitPhone.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '')),
+    visitEmail: values.visitEmail.trim().toLowerCase(),
     visitSchedule: values.visitSchedule,
   }
   return updating ? cleanEntries(data) : keep(data)
@@ -231,9 +238,46 @@ export function profilePatchFromFicha(values: FichaValues, me: PortalUser | unde
   } = {}
   if (me?.name && me.name !== '.') body.name = me.name
   if (me?.lasname && me.lasname !== '.') body.lasname = me.lasname
-  if (values.ownerPhone.trim()) body.phone = values.ownerPhone.trim()
+  const ownerDigits = values.ownerPhone.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '')
+  if (ownerDigits) body.phone = ownerDigits
   if (values.documentType) body.documentType = values.documentType
-  if (values.documentNumber.trim()) body.documentNumber = values.documentNumber.trim()
+  const documentNumber = normalizeDocumentNumber(values.documentNumber, values.documentType)
+  if (documentNumber) body.documentNumber = documentNumber
   const hasOwnerFields = Boolean(body.phone || body.documentType || body.documentNumber)
   return hasOwnerFields ? body : null
+}
+
+/** Form fields each step saves. Used to save only the steps the owner changed. */
+export const FICHA_STEP_FIELDS: Record<FichaStepId, (keyof FichaValues)[]> = {
+  tipo: ['propertyType'],
+  ubicacion: ['address', 'addressComplement', 'city', 'department', 'neighborhood', 'locationLat', 'locationLng'],
+  detalles: [
+    'propertyRegime', 'accessType', 'propertyUse', 'propertyCondition', 'description', 'area', 'privateAreaM2',
+    'lotAreaM2', 'bedrooms', 'bathrooms', 'halfBathrooms', 'parkingSpaces', 'estrato', 'floor', 'floorsCount',
+    'antiquity', 'amenities', 'propertyFeatures', 'serviceBedrooms', 'serviceBathrooms', 'parkingUseType',
+    'parkingType', 'parkingLocation', 'parkingCondition', 'trashDeposit', 'trashDepositCount', 'trashDepositLocation',
+  ],
+  fotos: ['officialId', 'videoLink', 'tour360'],
+  financieros: [
+    'rentalPrice', 'adminFee', 'adminIncluded', 'publicServicesApprox', 'publicServicesIncluded',
+    'publicServicesBilling', 'depositConditions', 'minContractMonths', 'availableDate', 'furnished', 'petsRules',
+    'maxOccupants', 'rules', 'likedMost', 'makesSpecial', 'nearbyPlaces', 'includedServices',
+  ],
+  propietario: [
+    'showingPerson', 'showingPersonFirstName', 'showingPersonLastName', 'visitPhone', 'visitEmail', 'visitSchedule',
+    'documentType', 'documentNumber', 'ownerPhone',
+  ],
+}
+
+/** Steps with at least one changed field, in wizard order. */
+export function dirtyFichaSteps(dirty: Partial<Record<keyof FichaValues, unknown>>): FichaStepId[] {
+  const changed = new Set(Object.keys(dirty).filter((key) => Boolean(dirty[key as keyof FichaValues])))
+  return (Object.keys(FICHA_STEP_FIELDS) as FichaStepId[]).filter((step) =>
+    FICHA_STEP_FIELDS[step].some((field) => changed.has(field))
+  )
+}
+
+/** One PUT body for several steps. "fotos" and "detalles" both send officialId; the value is the same. */
+export function payloadForSteps(steps: FichaStepId[], values: FichaValues): Record<string, unknown> {
+  return Object.assign({}, ...steps.map((step) => payloadForStep(step, values, 'update')))
 }

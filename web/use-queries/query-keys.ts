@@ -20,4 +20,5 @@ export const queryKeys = {
   checkoutOffer: (offerId: string) => ['portal', 'checkout', offerId] as const,
   checkoutOrder: (orderId: string) => ['portal', 'checkout', 'order', orderId] as const,
   myServices: ['portal', 'me', 'services'] as const,
+  notifications: ['portal', 'notifications'] as const,
 }

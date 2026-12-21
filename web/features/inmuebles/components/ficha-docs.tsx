@@ -21,7 +21,16 @@ function matchesDocument(savedName: string | undefined, expectedName: string): b
   return savedName.trim().toLowerCase() === expectedName.trim().toLowerCase()
 }
 
-export function FichaDocs({ propertyId }: { propertyId: string }) {
+export function FichaDocs({
+  propertyId,
+  only,
+  title = 'Documentos',
+}: {
+  propertyId: string
+  /** Show just these documents (by name). */
+  only?: string[]
+  title?: string
+}) {
   const docs = useDocuments(propertyId)
   const upload = useUploadDocument(propertyId)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -31,7 +40,7 @@ export function FichaDocs({ propertyId }: { propertyId: string }) {
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-semibold text-foreground">Documentos</h3>
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       <input
         ref={inputRef}
         type="file"
@@ -57,7 +66,7 @@ export function FichaDocs({ propertyId }: { propertyId: string }) {
         }}
       />
       <ul className="space-y-2">
-        {FICHA_DOCUMENTS.map((doc) => {
+        {FICHA_DOCUMENTS.filter((doc) => !only || only.includes(doc.name)).map((doc) => {
           const saved = rows.filter((row) => matchesDocument(row.name, doc.name))
           const latest = saved[saved.length - 1]
           return (

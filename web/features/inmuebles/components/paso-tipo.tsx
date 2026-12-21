@@ -15,7 +15,7 @@ export function PasoTipo() {
       name="propertyType"
       control={control}
       render={({ field }) => (
-        <fieldset className="space-y-3">
+        <fieldset id="ficha-propertyType" className="space-y-3">
           <legend className="text-sm font-medium text-foreground">Tipo de inmueble</legend>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipo de inmueble">
             {PROPERTY_TYPES.map((option) => {
