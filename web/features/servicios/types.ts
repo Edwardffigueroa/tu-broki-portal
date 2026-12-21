@@ -15,6 +15,33 @@ export type OwnerServiceStep = {
   serviceTitle: string
   status: OwnerStepStatus
   note: string | null
+  /** ops-20: owner-visible tasks of done / current steps. */
+  tasks?: OwnerStepTask[]
+  /** ops-20: applicants under «En atención a interesados». */
+  applicants?: OwnerApplicantsSummary
+}
+
+/** ops-20: portal publication the owner can copy (code) and open (link). */
+export type OwnerPublication = { portalName: string; code: string | null; link: string | null }
+
+export type OwnerStepTask = {
+  id: string
+  label: string
+  status: OwnerStepStatus
+  actor: OwnerTaskActor
+  publication?: OwnerPublication
+}
+
+export type OwnerApplicantOutcome = 'active' | 'won' | 'discarded' | 'withdrew'
+
+export type OwnerApplicantPerson = {
+  key: string
+  name: string
+  label: string
+  step: number
+  total: number
+  outcome: OwnerApplicantOutcome
+  insurancePhaseLabel?: string
 }
 
 export type OwnerServiceChild = {
@@ -41,12 +68,15 @@ export type OwnerApplicantsSummary = {
   byStatus: Array<{ status: string; label: string; count: number }>
   total: number
   contacting: boolean
+  /** ops-20: short name + step on the 5-step ladder. */
+  people?: OwnerApplicantPerson[]
+  more?: number
 }
 
 /** ops-19: «Contrato y firma» as the owner sees it. */
 export type OwnerContractView =
   | { kind: 'pending' }
-  | { kind: 'insurer'; tenantPhase: string | null; tenantName?: string; nextStep: string; done: boolean }
+  | { kind: 'insurer'; tenantPhase: string | null; tenantName?: string; nextStep: string; done: boolean; note?: string }
   | { kind: 'tubroki'; steps: Array<{ key: string; label: string; done: boolean }> }
 
 export type OwnerServiceTask = {

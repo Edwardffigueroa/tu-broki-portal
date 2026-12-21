@@ -21,7 +21,8 @@ import { resolveOwnerTaskAction } from './owner-task-action'
 import { PaymentHero } from './payment-track-card'
 import type { OwnerProperty } from '@/shared/types/portal'
 import { ProtocolProgress } from './protocol-progress'
-import { ApplicantsSummaryCard, ContractProgressCard, PolicyTenantsList } from './ops19-owner-cards'
+import { ContractProgressCard, PolicyTenantsList } from './ops19-owner-cards'
+import { ApplicantProgressList, StepTaskList } from './ops20-step-details'
 import {
   actorLabel,
   childIcon,
@@ -334,7 +335,6 @@ export function ServicioDetallePage({ trackId: trackIdProp }: { trackId?: string
         </section>
       )}
 
-      {track.applicantsSummary ? <ApplicantsSummaryCard summary={track.applicantsSummary} /> : null}
       {track.contractView ? <ContractProgressCard view={track.contractView} /> : null}
 
       {(track.currentTasks ?? []).length > 0 ? (
@@ -442,6 +442,7 @@ function ChildRow({ child }: { child: OwnerServiceChild }) {
 function StepsTimeline({ track }: { track: OwnerServiceTrack }) {
   const groups = groupSteps(track.steps)
   const caption = phaseCaption(track)
+  const lastDoneId = [...track.steps].reverse().find((step) => step.status === 'done')?.id ?? null
 
   return (
     <section className="rounded-3xl border border-indigo-50 bg-white p-5 shadow-[0_10px_25px_-10px_rgba(0,0,0,0.06)]">
@@ -514,6 +515,10 @@ function StepsTimeline({ track }: { track: OwnerServiceTrack }) {
                           <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
                             En curso
                           </span>
+                        ) : step.status === 'done' ? (
+                          <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                            Finalizado
+                          </span>
                         ) : null}
                       </div>
                       {step.note ? (
@@ -522,6 +527,14 @@ function StepsTimeline({ track }: { track: OwnerServiceTrack }) {
                         <p className="mt-1 text-[12px] text-on-surface-variant">
                           Estamos en {track.currentServiceTitle.toLowerCase()}.
                         </p>
+                      ) : null}
+                      {step.applicants ? <ApplicantProgressList summary={step.applicants} /> : null}
+                      {step.tasks?.length ? (
+                        <StepTaskList
+                          tasks={step.tasks}
+                          current={currentStep && (track.currentTasks ?? []).length > 0}
+                          defaultOpen={step.id === lastDoneId}
+                        />
                       ) : null}
                     </div>
                   </div>
@@ -548,7 +561,7 @@ function TasksBlock({
 }) {
   const done = tasks.filter((task) => task.status === 'done').length
   return (
-    <section className="rounded-3xl border border-indigo-50 bg-white p-5 shadow-[0_10px_25px_-10px_rgba(0,0,0,0.06)]">
+    <section id="que-esta-pasando" className="scroll-mt-24 rounded-3xl border border-indigo-50 bg-white p-5 shadow-[0_10px_25px_-10px_rgba(0,0,0,0.06)]">
       <div className="mb-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Icon name="checklist" className="text-primary" size={20} />
