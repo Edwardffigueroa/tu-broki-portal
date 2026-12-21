@@ -1,5 +1,6 @@
 import type { CatalogSectionSlug } from './catalog-sections'
 import { servicioHref } from './present'
+import { servicioDetailPath } from './track-id'
 import type {
   OwnerServiceChild,
   OwnerServiceStatus,
@@ -48,7 +49,7 @@ function serviceMatchesSection(track: OwnerServiceTrack, slug: CatalogSectionSlu
 }
 
 /** Un hijo del paquete (póliza / Te Cuida) con forma de track para reutilizar la card. */
-function childAsTrack(child: OwnerServiceChild, parent: OwnerServiceTrack): OwnerServiceTrack {
+export function childAsTrack(child: OwnerServiceChild, parent: OwnerServiceTrack): OwnerServiceTrack {
   return {
     id: child.id,
     propertyId: parent.propertyId,
@@ -69,6 +70,7 @@ function childAsTrack(child: OwnerServiceChild, parent: OwnerServiceTrack): Owne
     steps: child.steps,
     currentTasks: [],
     currentServiceTitle: null,
+    ...(child.teCuida ? { teCuida: child.teCuida } : {}),
   }
 }
 
@@ -94,7 +96,9 @@ export function sectionEntries(
           track: childAsTrack(child, track),
           label,
           parentTitle: track.title,
-          href,
+          // Te Cuida abre su propio paso a paso (el detalle resuelve hijos de paquete);
+          // la póliza hija sigue abriendo el paquete.
+          href: child.kind === 'te_cuida' ? servicioDetailPath(child.id, track.propertyId) : href,
         })
       }
       continue

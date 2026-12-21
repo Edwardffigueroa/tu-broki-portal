@@ -37,6 +37,9 @@ import {
 } from './present'
 import type { OwnerServiceChild, OwnerServiceStep, OwnerServiceTask, OwnerServiceTrack } from './types'
 import { resolveServicioTrackId, servicioDetailPath, sameTrackId, trackMatchesId } from './track-id'
+import { findServicioTrack } from './find-track'
+import { safeTeCuidaHref } from '@/web/features/te-cuida/present'
+import { TeCuidaDetailLink } from '@/web/features/te-cuida/te-cuida-detail-link'
 
 export function ServicioDetallePage({ trackId: trackIdProp }: { trackId?: string } = {}) {
   const params = useParams<{ trackId?: string; orderId?: string }>()
@@ -73,14 +76,15 @@ export function ServicioDetallePage({ trackId: trackIdProp }: { trackId?: string
     queries.some((q) => q.isLoading && !q.data)
   const loading = loadingProps || myServices.isLoading || waitingTracks
   const bundles = queries.flatMap((q) => (q.data ? [q.data] : []))
-  const bundleMatch: { track: OwnerServiceTrack; property: OwnerProperty | null } | undefined = bundles
-    .flatMap((bundle) => bundle.tracks.map((track) => ({ track, property: bundle.property })))
-    .find((row) => trackMatchesId(row.track.id, trackId))
+  // ops-21: also resolves a piece inside a package (e.g. Te Cuida child: /servicios/addon/X).
+  const bundleMatch = findServicioTrack(bundles, trackId)
   const linkedProperty =
     items.find((p) => p.id === (hintPropertyId || caseInfo?.propertyId || '')) ?? null
-  const match =
+  const match:
+    | { track: OwnerServiceTrack; property: OwnerProperty | null; parentTitle: string | null }
+    | undefined =
     bundleMatch ??
-    (unlinkedTrack ? { track: unlinkedTrack, property: null } : undefined)
+    (unlinkedTrack ? { track: unlinkedTrack, property: null, parentTitle: null } : undefined)
 
   const backHref = hintPropertyId
     ? `/servicios?inmueble=${encodeURIComponent(hintPropertyId)}`
@@ -152,7 +156,7 @@ export function ServicioDetallePage({ trackId: trackIdProp }: { trackId?: string
     )
   }
 
-  const { track, property } = match
+  const { track, property, parentTitle } = match
   const label = property ? propertyShortLabel(property) : 'Sin inmueble vinculado'
   const visual = trackIcon(track.kind, track.title)
   const percent = trackProgress(track) ?? 0
@@ -248,6 +252,12 @@ export function ServicioDetallePage({ trackId: trackIdProp }: { trackId?: string
               </div>
               <h2 className="text-[20px] font-bold tracking-tight text-on-surface">{track.title}</h2>
               <p className="mt-0.5 text-[12px] text-on-surface-variant">{track.payerLabel}</p>
+              {parentTitle ? (
+                <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-primary-fixed/60 px-3 py-1 text-[12px] font-bold text-primary">
+                  <Icon name="inventory_2" size={15} className="shrink-0" />
+                  Viene dentro de tu paquete {parentTitle}
+                </p>
+              ) : null}
             </div>
           </div>
           {track.phase || percent > 0 ? (
@@ -315,6 +325,23 @@ export function ServicioDetallePage({ trackId: trackIdProp }: { trackId?: string
           </div>
         </div>
       </section>
+
+      {track.kind === 'te_cuida' && safeTeCuidaHref(track.teCuida?.detailHref) ? (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-amber-100 bg-amber-50/60 p-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-800 shadow-sm">
+              <Icon name="receipt_long" size={20} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[14px] font-bold text-on-surface">Tu administración ya está creada</p>
+              <p className="text-[12px] text-on-surface-variant">
+                Mira tus cuotas, el canon del inquilino, tu contrato y tu póliza.
+              </p>
+            </div>
+          </div>
+          <TeCuidaDetailLink link={track.teCuida} />
+        </section>
+      ) : null}
 
       {(track.children ?? []).length > 0 ? (
         <section className="rounded-3xl border border-indigo-50 bg-white p-5 shadow-[0_10px_25px_-10px_rgba(0,0,0,0.06)]">
@@ -435,6 +462,9 @@ function ChildRow({ child }: { child: OwnerServiceChild }) {
         <p className="text-[12px] text-on-surface-variant">{child.statusDetail}</p>
       ) : null}
       {child.tenants && child.tenants.length > 0 ? <PolicyTenantsList tenants={child.tenants} /> : null}
+      {child.kind === 'te_cuida' ? (
+        <TeCuidaDetailLink link={child.teCuida} variant="secondary" className="self-end" />
+      ) : null}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import {
+  childAsTrack,
   isOwnedStatus,
   ownedOffers,
   ownedSectionCount,
@@ -203,5 +204,25 @@ describe('ownedSectionCount', () => {
     ]
     expect(ownedSectionCount(rows, 'contratos')).toBe(1)
     expect(ownedSectionCount(rows, 'publicaciones')).toBe(0)
+  })
+})
+
+describe('ops-21 · Te Cuida inside a package', () => {
+  const link = { administrationId: 'adm-1', detailHref: '/servicios/te-cuida/adm-1?inmueble=prop-1' }
+  const tc = child({ id: 'addon:tc-1', kind: 'te_cuida', title: 'TuBroki Te Cuida', teCuida: link })
+  const policy = child({ id: 'addon:pol-1' })
+  const pkg = track({ id: 'order:o-1', kind: 'package', title: 'Todo para arrendar', children: [tc, policy] })
+
+  it('childAsTrack copies teCuida', () => {
+    expect(childAsTrack(tc, pkg).teCuida).toEqual(link)
+    expect(childAsTrack(policy, pkg).teCuida).toBeUndefined()
+  })
+
+  it('the Te Cuida child opens its own path; the policy child keeps the package one', () => {
+    const [admin] = sectionEntries([row(pkg)], 'administracion')
+    expect(admin?.href).toBe('/servicios/addon/tc-1?inmueble=prop-1')
+    expect(admin?.track.teCuida).toEqual(link)
+    const [prot] = sectionEntries([row(pkg)], 'proteccion')
+    expect(prot?.href).toBe('/servicios/order/o-1?inmueble=prop-1')
   })
 })

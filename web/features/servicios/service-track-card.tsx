@@ -4,6 +4,7 @@ import { cn } from '@/shared/lib/utils'
 import type { LegacyServiceCard } from '@/web/use-queries/fetch-owner-service-tracks'
 import { ProtocolProgress } from './protocol-progress'
 import { PaymentTrackCard } from './payment-track-card'
+import { TeCuidaDetailLink } from '@/web/features/te-cuida/te-cuida-detail-link'
 import {
   childIcon,
   formatCoDate,
@@ -40,11 +41,10 @@ export function ServiceTrackCard({
   const started = formatCoDate(track.lastMilestone?.at ?? track.startedAt)
   const live = track.status === 'in_progress' || track.status === 'pending'
 
+  // The whole card stays clickable through a stretched main link (after:inset-0 on the
+  // title link); «Ver detalle» sits above it with z-10, so there is never an <a> in an <a>.
   return (
-    <Link
-      href={href ?? servicioHref(track)}
-      className="motion-press relative flex flex-col gap-2.5 overflow-hidden rounded-2xl bg-white p-4 shadow-[0_10px_30px_-5px_rgba(79,70,229,0.06)] transition-shadow duration-[var(--duration-ui)] hover:shadow-[0_12px_28px_-8px_rgba(79,70,229,0.1)]"
-    >
+    <article className="motion-press relative flex flex-col gap-2.5 overflow-hidden rounded-2xl bg-white p-4 shadow-[0_10px_30px_-5px_rgba(79,70,229,0.06)] transition-shadow duration-[var(--duration-ui)] hover:shadow-[0_12px_28px_-8px_rgba(79,70,229,0.1)]">
       {parentTitle ? (
         <div className="-mt-0.5 flex items-center gap-1.5 self-start rounded-full bg-primary-fixed/60 px-3 py-1 text-[12px] font-bold text-primary">
           <Icon name="inventory_2" size={15} className="shrink-0" />
@@ -62,7 +62,13 @@ export function ServiceTrackCard({
             <Icon name={visual.icon} size={26} />
           </div>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-[17px] font-semibold text-on-surface">{track.title}</span>
+            <Link
+              href={href ?? servicioHref(track)}
+              className="truncate text-[17px] font-semibold text-on-surface after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
+            >
+              {track.title}
+              <span className="sr-only">. Ver pasos</span>
+            </Link>
             <span className="truncate text-[12px] text-on-surface-variant">
               {track.payerLabel} · {propertyLabel}
               {agentName ? ` · Agente: ${agentName}` : ''}
@@ -138,14 +144,17 @@ export function ServiceTrackCard({
                     compact
                   />
                 ) : null}
+                {child.kind === 'te_cuida' ? (
+                  <TeCuidaDetailLink link={child.teCuida} className="self-end" />
+                ) : null}
               </li>
             )
           })}
         </ul>
       ) : null}
 
-      <div className="flex items-center justify-between pt-0.5">
-        <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-on-surface-variant">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] text-on-surface-variant">
           <Icon
             name={track.kind === 'insurance_policy' ? 'verified_user' : 'event_available'}
             className="shrink-0 text-primary"
@@ -156,12 +165,18 @@ export function ServiceTrackCard({
             {started ? ` · ${started}` : ''}
           </span>
         </div>
-        <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-3.5 py-1.5 text-[12px] font-semibold text-primary">
-          Ver pasos
-          <Icon name="arrow_forward" size={15} />
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          {track.kind === 'te_cuida' ? <TeCuidaDetailLink link={track.teCuida} /> : null}
+          <span
+            aria-hidden
+            className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-3.5 py-1.5 text-[12px] font-semibold text-primary"
+          >
+            Ver pasos
+            <Icon name="arrow_forward" size={15} />
+          </span>
+        </div>
       </div>
-    </Link>
+    </article>
   )
 }
 

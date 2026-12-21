@@ -59,7 +59,15 @@ export type OwnerServiceChild = {
   steps: OwnerServiceStep[]
   /** ops-19: policy only — each tenant in the request with their insurer phase. */
   tenants?: OwnerPolicyTenant[]
+  /** ops-21: Te Cuida only, once the administration exists (detail page link). */
+  teCuida?: OwnerTeCuidaLink
 }
+
+/**
+ * ops-21 (D11): the only internal id the snapshot exposes, on purpose.
+ * `detailHref` = `/servicios/te-cuida/:administrationId?inmueble=:propertyId`, built by the app.
+ */
+export type OwnerTeCuidaLink = { administrationId: string; detailHref: string }
 
 export type OwnerPolicyTenant = { name: string; phase: string | null; phaseLabel: string }
 
@@ -125,6 +133,8 @@ export type OwnerServiceTrack = {
   payment?: OwnerServicePayment | null
   applicantsSummary?: OwnerApplicantsSummary
   contractView?: OwnerContractView
+  /** ops-21: Te Cuida only, once the administration exists (detail page link). */
+  teCuida?: OwnerTeCuidaLink
 }
 
 export type OwnerServiceTracksView = {

@@ -52,6 +52,8 @@ export const MOCK_FINANCE_PROPERTIES: MockProperty[] = [
   { id: 'mock-prop-poblado', label: 'Loft Poblado · Medellín' },
 ]
 
+// ops-21: sin filas de prueba de TuBroki Te Cuida. Las cuotas reales viven en
+// /servicios/te-cuida/:id (detalle de la administración).
 export const MOCK_TRANSACTIONS: MockTransaction[] = [
   {
     id: 'tx-1001',
@@ -67,18 +69,6 @@ export const MOCK_TRANSACTIONS: MockTransaction[] = [
     notes: 'Pago único. Sin comisión porcentual.',
   },
   {
-    id: 'tx-1002',
-    concept: 'TuBroki Te Cuida — marzo 2026',
-    kind: 'suscripcion',
-    amount: 59_000,
-    status: 'pagada',
-    paidAt: '2026-03-01',
-    propertyId: 'mock-prop-calle2',
-    propertyLabel: 'Calle 2 · Cali',
-    method: 'Débito automático',
-    invoiceNumber: 'TB-FV-2026-0301',
-  },
-  {
     id: 'tx-1003',
     concept: 'Validación de antecedentes (2 personas)',
     kind: 'servicio',
@@ -88,17 +78,6 @@ export const MOCK_TRANSACTIONS: MockTransaction[] = [
     propertyId: 'mock-prop-norte',
     propertyLabel: 'Apto Norte · Bogotá',
     notes: 'Pendiente de confirmación Wompi.',
-  },
-  {
-    id: 'tx-1004',
-    concept: 'TuBroki Te Cuida — abril 2026',
-    kind: 'suscripcion',
-    amount: 59_000,
-    status: 'programada',
-    dueAt: '2026-04-01',
-    propertyId: 'mock-prop-calle2',
-    propertyLabel: 'Calle 2 · Cali',
-    method: 'Débito automático',
   },
   {
     id: 'tx-1005',
@@ -111,18 +90,6 @@ export const MOCK_TRANSACTIONS: MockTransaction[] = [
     propertyLabel: 'Loft Poblado · Medellín',
     method: 'PSE',
     invoiceNumber: 'TB-FV-2026-0218',
-  },
-  {
-    id: 'tx-1006',
-    concept: 'TuBroki Te Cuida — febrero 2026',
-    kind: 'suscripcion',
-    amount: 59_000,
-    status: 'fallida',
-    dueAt: '2026-02-01',
-    propertyId: 'mock-prop-calle2',
-    propertyLabel: 'Calle 2 · Cali',
-    method: 'Débito automático',
-    notes: 'Tarjeta rechazada. Reintentamos el 3 de feb.',
   },
 ]
 

@@ -17,6 +17,8 @@ export const queryKeys = {
   insurance: (id: string) => ['portal', 'insurance', id] as const,
   casos: (id: string) => ['portal', 'casos', id] as const,
   ownerTracks: (id: string) => ['portal', 'owner-service-tracks', id] as const,
+  teCuidaDetail: (propertyId: string, adminId: string) =>
+    ['portal', 'te-cuida', propertyId, adminId] as const,
   checkoutOffer: (offerId: string) => ['portal', 'checkout', offerId] as const,
   checkoutOrder: (orderId: string) => ['portal', 'checkout', 'order', orderId] as const,
   myServices: ['portal', 'me', 'services'] as const,
