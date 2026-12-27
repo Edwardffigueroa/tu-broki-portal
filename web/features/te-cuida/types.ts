@@ -90,6 +90,21 @@ export type OwnerTeCuidaDetail = {
     createdAt: string
   }>
   timeline: Array<{ at: string; label: string }>
+  /** ops-23: the 5 activation steps and what you can do now (optional: older cores omit it). */
+  onboarding?: OwnerTeCuidaOnboarding
+}
+
+export type OwnerTeCuidaPhaseKey = 'decision' | 'policy_contract' | 'first_fee' | 'authorization' | 'active'
+export type OwnerAuthorizationStatus = 'pending' | 'sent' | 'in_review' | 'signed' | 'not_required'
+
+export type OwnerTeCuidaOnboarding = {
+  steps: Array<{ key: OwnerTeCuidaPhaseKey; title: string; status: 'done' | 'current' | 'upcoming'; note: string | null }>
+  doneCount: number
+  total: number
+  allDone: boolean
+  firstFee: { amountCop: number; dueDate: string; payHref: string | null; overdue: boolean } | null
+  authorization: { status: OwnerAuthorizationStatus; signedAt: string | null; canSign: boolean }
+  terms: { version: number; title: string; sections: Array<{ title: string; paragraphs: string[] }> }
 }
 
 // Portal-only aliases (derived, so they never drift from the contract above).

@@ -16,3 +16,9 @@ export function teCuidaDetailCorePath(propertyId: string, administrationId: stri
 export function hidesAsNotFound(status: number): boolean {
   return status === 403 || status === 404
 }
+
+/** ops-23: core path that issues a fresh signing link of the Te Cuida authorization. */
+export function teCuidaSignLinkCorePath(propertyId: string, administrationId: string): string | null {
+  const base = teCuidaDetailCorePath(propertyId, administrationId)
+  return base ? `${base}/sign-link` : null
+}

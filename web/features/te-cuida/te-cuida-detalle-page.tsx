@@ -16,7 +16,7 @@ import {
 import { waAsesorHref } from '@/web/features/servicios/catalog'
 import { findTeCuidaTrack } from '@/web/features/servicios/find-track'
 import { TeCuidaAlertBanner, TeCuidaHero, TeCuidaSummary } from './sections/hero'
-import { ActivationSteps } from './sections/activation'
+import { ActivationSteps, AuthorizationSection } from './sections/activation'
 import { FeesSection } from './sections/fees'
 import { RentSection } from './sections/rent'
 import { ContractSection, PolicySection } from './sections/contract-policy'
@@ -81,9 +81,17 @@ export function TeCuidaDetallePage({ adminId }: { adminId: string }) {
       <TeCuidaHero detail={data} />
       <TeCuidaAlertBanner detail={data} />
       <TeCuidaSummary detail={data} />
-      <ActivationSteps track={found?.track ?? null} parentTitle={found?.parentTitle ?? null} loading={tracksLoading} />
+      <ActivationSteps
+        track={found?.track ?? null}
+        parentTitle={found?.parentTitle ?? null}
+        loading={tracksLoading}
+        onboarding={data.onboarding}
+        propertyId={propertyId}
+        adminId={adminId}
+      />
       <FeesSection fees={data.fees} />
       <RentSection rent={data.rent} tenantShortName={data.contract.tenantShortName} />
+      <AuthorizationSection onboarding={data.onboarding} propertyId={propertyId} adminId={adminId} />
       <ContractSection contract={data.contract} />
       <PolicySection policy={data.policy} />
       <MilestonesSection milestones={data.milestones} />

@@ -67,7 +67,12 @@ export type OwnerServiceChild = {
  * ops-21 (D11): the only internal id the snapshot exposes, on purpose.
  * `detailHref` = `/servicios/te-cuida/:administrationId?inmueble=:propertyId`, built by the app.
  */
-export type OwnerTeCuidaLink = { administrationId: string; detailHref: string }
+export type OwnerTeCuidaLink = {
+  administrationId: string
+  detailHref: string
+  /** ops-23: what you can do now to activate Te Cuida (opens the detail at the paso a paso). */
+  pendingAction?: 'pay' | 'sign' | 'pay_and_sign' | 'pay_fee' | null
+}
 
 export type OwnerPolicyTenant = { name: string; phase: string | null; phaseLabel: string }
 

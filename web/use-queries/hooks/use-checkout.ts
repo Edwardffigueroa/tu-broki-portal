@@ -217,6 +217,8 @@ const ERROR_COPY: Record<string, string> = {
   CHECKOUT_DISABLED: 'Por ahora contratas con un asesor. Escríbenos por WhatsApp.',
   TERMS_REQUIRED: 'Acepta los términos y el tratamiento de datos para seguir.',
   ORDER_ALREADY_PAID: 'Este pago ya está aprobado.',
+  PAYMENT_IN_PROGRESS:
+    'Tu pago sigue en proceso. No pagues otra vez: te avisamos apenas se confirme, o vuelve a intentar en unos minutos.',
   TRANSACTION_ALREADY_TERMINAL: 'Este pago ya no se puede retomar. Contrata de nuevo el servicio.',
   ORDER_REQUIRED: 'No encontramos ese pago.',
 }

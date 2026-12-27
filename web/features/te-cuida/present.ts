@@ -41,12 +41,32 @@ export function safeTeCuidaHref(href: string | null | undefined): string | null 
   return href
 }
 
-/** Signed landing payment URL: absolute `https://` only (same rule as checkout redirects). */
+/** Signed landing payment URL: absolute `https://` (or `http://` on a loopback host in development). */
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
+
+/** https anywhere; plain http only on a loopback host (local development). */
+function isSafeAbsolute(url: URL): boolean {
+  if (!url.hostname) return false
+  if (url.protocol === 'https:') return true
+  return url.protocol === 'http:' && LOOPBACK.has(url.hostname)
+}
+
 export function safePayHref(href: string | null | undefined): string | null {
-  if (typeof href !== 'string' || !href.startsWith('https://')) return null
+  if (typeof href !== 'string' || !/^https?:\/\//.test(href)) return null
   try {
     const url = new URL(href)
-    return url.protocol === 'https:' && url.hostname ? url.toString() : null
+    return isSafeAbsolute(url) ? url.toString() : null
+  } catch {
+    return null
+  }
+}
+
+/** ops-23: signing page of the core app (`/firmar/<token>`), or null for anything else. */
+export function safeSignHref(href: string | null | undefined): string | null {
+  if (typeof href !== 'string' || !/^https?:\/\//.test(href)) return null
+  try {
+    const url = new URL(href)
+    return isSafeAbsolute(url) && /^\/firmar\/[A-Za-z0-9_-]{16,}$/.test(url.pathname) ? url.toString() : null
   } catch {
     return null
   }

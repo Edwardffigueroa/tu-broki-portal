@@ -4,6 +4,15 @@ import { cn } from '@/shared/lib/utils'
 import { safeTeCuidaHref } from './present'
 import type { OwnerTeCuidaLink } from '@/web/features/servicios/types'
 
+// ops-23: the pending step becomes the button, so you act without waiting for your asesor.
+const PENDING_ACTION = {
+  pay: { label: 'Pagar primera cuota', icon: 'payments', anchor: 'activacion' },
+  sign: { label: 'Firmar autorización', icon: 'draw', anchor: 'activacion' },
+  pay_and_sign: { label: 'Pagar y firmar', icon: 'task_alt', anchor: 'activacion' },
+  // Suspended after having been active: the open fee is in «Tus cuotas».
+  pay_fee: { label: 'Pagar cuota', icon: 'payments', anchor: 'cuotas' },
+} as const
+
 /**
  * ops-21 (D10): «Ver detalle» of a Te Cuida administration. Renders nothing until the
  * administration exists or when the href is not an in-app Te Cuida path.
@@ -20,10 +29,11 @@ export function TeCuidaDetailLink({
 }) {
   const href = safeTeCuidaHref(link?.detailHref)
   if (!href) return null
+  const action = link?.pendingAction ? PENDING_ACTION[link.pendingAction] : null
   return (
     <Link
-      href={href}
-      aria-label="Ver detalle de tu administración TuBroki Te Cuida"
+      href={action && !href.includes('#') ? `${href}#${action.anchor}` : href}
+      aria-label={action ? `${action.label} de tu TuBroki Te Cuida` : 'Ver detalle de tu administración TuBroki Te Cuida'}
       className={cn(
         'relative z-10 inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         variant === 'primary'
@@ -32,8 +42,8 @@ export function TeCuidaDetailLink({
         className,
       )}
     >
-      <Icon name="receipt_long" size={15} />
-      Ver detalle
+      <Icon name={action?.icon ?? 'receipt_long'} size={15} />
+      {action?.label ?? 'Ver detalle'}
     </Link>
   )
 }

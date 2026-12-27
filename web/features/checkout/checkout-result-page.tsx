@@ -101,6 +101,8 @@ export function CheckoutResultPage() {
       window.location.assign(resolveCheckoutRedirect(res.checkoutUrl, res.orderId))
     } catch (e) {
       setRetryError(checkoutErrorMessage(e instanceof Error ? e.message : undefined))
+      // The payment may have been confirmed meanwhile: show its real state.
+      void refetch()
     }
   }
 
